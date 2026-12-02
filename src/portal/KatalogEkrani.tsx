@@ -344,22 +344,20 @@ export function KatalogEkrani({
                       <td>{detayEgitim.kontenjan}</td>
                     </tr>
                   )}
-                  {detayEgitim.enocta_id && (
-                    <tr>
-                      <th>Enocta Kodu</th>
-                      <td>
-                        {detayEgitim.enocta_id} ·{' '}
-                        <a
-                          href={enoctaEgitimLinki(detayEgitim.enocta_id)}
-                          target="_blank"
-                          rel="noreferrer"
-                          style={{ color: 'var(--arsha-accent)', fontWeight: 600 }}
-                        >
-                          Enocta&apos;da Aç ↗
-                        </a>
-                      </td>
-                    </tr>
-                  )}
+                  <tr>
+                    <th>Enocta (Aydınlı Akademi)</th>
+                    <td>
+                      {detayEgitim.enocta_id ? `${detayEgitim.enocta_id} · ` : ''}
+                      <a
+                        href={enoctaEgitimLinki(detayEgitim.enocta_id)}
+                        target="_blank"
+                        rel="noreferrer"
+                        style={{ color: 'var(--arsha-accent)', fontWeight: 600 }}
+                      >
+                        Aydınlı Akademi&apos;de Aç ↗
+                      </a>
+                    </td>
+                  </tr>
                   {Object.entries(detayEgitim.ekstraAlanlar).map(([k, v]) => (
                     <tr key={k}>
                       <th>{k}</th>
