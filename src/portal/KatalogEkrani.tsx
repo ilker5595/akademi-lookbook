@@ -27,6 +27,7 @@ export function KatalogEkrani({
   const [arama, setArama] = useState('');
   const [seciliKategori, setSeciliKategori] = useState('Tümü');
   const [seciliTur, setSeciliTur] = useState('Tümü');
+  const [gorunenAdet, setGorunenAdet] = useState(48);
   const [detayEgitim, setDetayEgitim] = useState<ExcelEgitim | null>(null);
   const [talepEgitim, setTalepEgitim] = useState<ExcelEgitim | null>(null);
 
@@ -198,50 +199,78 @@ export function KatalogEkrani({
               deneyebilirsiniz.
             </div>
           ) : (
-            <div className="course-grid">
-              {filtrelenen.map((e) => (
-                <article key={e.kod} className="course-card">
-                  <div className="course-top">
-                    <span className="badge">{e.kategori}</span>
-                    <span className="badge badge-navy">
-                      {e.tur || 'Eğitim'} {e.sure ? `· ${e.sure}` : ''}
-                    </span>
-                  </div>
+            <>
+              <div className="course-grid">
+                {filtrelenen.slice(0, gorunenAdet).map((e) => (
+                  <article key={e.kod} className="course-card">
+                    <div className="course-top">
+                      <span className="badge">{e.kategori}</span>
+                      <span className="badge badge-navy">
+                        {e.tur || 'Eğitim'} {e.sure ? `· ${e.sure}` : ''}
+                      </span>
+                    </div>
 
-                  <h3>{e.ad}</h3>
-                  <p className="course-desc">
-                    {e.ozet || 'Eğitim detayları için incele butonuna tıklayın.'}
-                  </p>
+                    <h3>{e.ad}</h3>
+                    <p className="course-desc">
+                      {e.ozet || 'Eğitim detayları için incele butonuna tıklayın.'}
+                    </p>
 
-                  <div className="course-meta">
-                    {e.seviye && <span>• {e.seviye}</span>}
-                    {e.hedef_kitle && <span>• {e.hedef_kitle}</span>}
-                    {e.tarih && e.tarih !== 'İsteğe Bağlı' && (
-                      <span>• {e.tarih}</span>
-                    )}
-                  </div>
+                    <div className="course-meta">
+                      {e.seviye && <span>• {e.seviye}</span>}
+                      {e.hedef_kitle && <span>• {e.hedef_kitle}</span>}
+                      {e.tarih && e.tarih !== 'İsteğe Bağlı' && (
+                        <span>• {e.tarih}</span>
+                      )}
+                    </div>
 
-                  <div className="course-actions">
-                    <button
-                      type="button"
-                      className="btn btn-outline btn-sm"
-                      style={{ flex: 1 }}
-                      onClick={() => setDetayEgitim(e)}
-                    >
-                      Detayları Gör
-                    </button>
-                    <button
-                      type="button"
-                      className="btn btn-sm"
-                      style={{ flex: 1 }}
-                      onClick={() => talepModalAc(e)}
-                    >
-                      Eğitim Talep Et
-                    </button>
-                  </div>
-                </article>
-              ))}
-            </div>
+                    <div className="course-actions">
+                      <button
+                        type="button"
+                        className="btn btn-outline btn-sm"
+                        style={{ flex: 1 }}
+                        onClick={() => setDetayEgitim(e)}
+                      >
+                        Detayları Gör
+                      </button>
+                      <button
+                        type="button"
+                        className="btn btn-sm"
+                        style={{ flex: 1 }}
+                        onClick={() => talepModalAc(e)}
+                      >
+                        Eğitim Talep Et
+                      </button>
+                    </div>
+                  </article>
+                ))}
+              </div>
+              {filtrelenen.length > gorunenAdet && (
+                <div
+                  style={{
+                    display: 'flex',
+                    justifyContent: 'center',
+                    gap: 10,
+                    marginTop: 24,
+                    flexWrap: 'wrap',
+                  }}
+                >
+                  <button
+                    type="button"
+                    className="btn"
+                    onClick={() => setGorunenAdet((n) => n + 48)}
+                  >
+                    Daha Fazla Göster ({gorunenAdet} / {filtrelenen.length})
+                  </button>
+                  <button
+                    type="button"
+                    className="btn btn-outline"
+                    onClick={() => setGorunenAdet(filtrelenen.length)}
+                  >
+                    Tümünü Göster ({filtrelenen.length})
+                  </button>
+                </div>
+              )}
+            </>
           )}
         </div>
       </section>
@@ -361,7 +390,20 @@ export function KatalogEkrani({
                   {Object.entries(detayEgitim.ekstraAlanlar).map(([k, v]) => (
                     <tr key={k}>
                       <th>{k}</th>
-                      <td>{v}</td>
+                      <td>
+                        {/^https?:\/\//i.test(v) ? (
+                          <a
+                            href={v}
+                            target="_blank"
+                            rel="noreferrer"
+                            style={{ color: 'var(--arsha-accent)', fontWeight: 600 }}
+                          >
+                            Sayfayı Aç ↗
+                          </a>
+                        ) : (
+                          v
+                        )}
+                      </td>
                     </tr>
                   ))}
                 </tbody>
