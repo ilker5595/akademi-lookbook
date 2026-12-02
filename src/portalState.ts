@@ -1,6 +1,9 @@
+import { DEMO_MODU, KARAR_WEBHOOK_URL, SEPET_WEBHOOK_URL } from './config.ts';
+
 export type TalepDurumu =
   | 'Yönetici Onayı Bekliyor'
   | 'Yönetici Onaylı'
+  | 'Yönetici Reddetti'
   | 'Sınıfa Atandı';
 
 export interface EgitimTalebi {
@@ -8,12 +11,15 @@ export interface EgitimTalebi {
   egitimKod: string;
   egitimAd: string;
   calisanAd: string;
+  calisanEposta: string;
   sicilNo: string;
   departman: string;
   talepEden: 'Çalışan' | 'Yönetici';
   yoneticiAd: string;
   yoneticiEposta: string;
   not: string;
+  yoneticiAciklamasi: string;
+  kararTarihi: string | null;
   durum: TalepDurumu;
   sinifId: string | null;
   tarih: string;
@@ -37,7 +43,30 @@ export interface PortalDurumu {
   siniflar: AkademiSinifi[];
 }
 
-const PORTAL_ANAHTAR = 'aydinli_akademi_portal_v1';
+/** SAP entegrasyonu gelene kadar departmandan toplu ekleme için örnek personel listesi */
+export const DEMO_DEPARTMAN_PERSONELLERI: Record<
+  string,
+  Array<{ ad: string; sicil: string; eposta: string }>
+> = {
+  'İstinye Park Mağaza': [
+    { ad: 'Ayşe Yılmaz', sicil: '10421', eposta: 'ayse.yilmaz@aydinli.com.tr' },
+    { ad: 'Burak Şahin', sicil: '10435', eposta: 'burak.sahin@aydinli.com.tr' },
+    { ad: 'Elif Aksoy', sicil: '10448', eposta: 'elif.aksoy@aydinli.com.tr' },
+    { ad: 'Kemal Aydın', sicil: '10460', eposta: 'kemal.aydin@aydinli.com.tr' },
+  ],
+  'Zorlu Center Mağaza': [
+    { ad: 'Emre Demir', sicil: '10892', eposta: 'emre.demir@aydinli.com.tr' },
+    { ad: 'Deniz Arslan', sicil: '10904', eposta: 'deniz.arslan@aydinli.com.tr' },
+    { ad: 'Seda Çelik', sicil: '10918', eposta: 'seda.celik@aydinli.com.tr' },
+  ],
+  'Merkez Kategori ve Satın Alma': [
+    { ad: 'Merve Karalı', sicil: '20112', eposta: 'merve.karali@aydinli.com.tr' },
+    { ad: 'Pınar Aşa', sicil: '20145', eposta: 'pinar.asa@aydinli.com.tr' },
+    { ad: 'Yavuz Satılmış', sicil: '20188', eposta: 'yavuz.satilmis@aydinli.com.tr' },
+  ],
+};
+
+const PORTAL_ANAHTAR = 'aydinli_akademi_portal_v2';
 let bellek: PortalDurumu | null = null;
 
 function varsayilanPortal(): PortalDurumu {
@@ -48,12 +77,15 @@ function varsayilanPortal(): PortalDurumu {
         egitimKod: 'EGT-003',
         egitimAd: 'Zor Durumlarda Sakin Kalma ve İtiraz Yönetimi',
         calisanAd: 'Ayşe Yılmaz',
+        calisanEposta: 'ayse.yilmaz@aydinli.com.tr',
         sicilNo: '10421',
         departman: 'İstinye Park Mağaza',
         talepEden: 'Çalışan',
         yoneticiAd: 'Mert Kaya',
         yoneticiEposta: 'mert.kaya@aydinli.com.tr',
         not: 'Hafta sonu yoğunluğunda itiraz yönetimi pratiği için katılmak istiyorum.',
+        yoneticiAciklamasi: 'Uygundur, vardiya planına göre katılabilir.',
+        kararTarihi: '2026-12-01T10:15:00.000Z',
         durum: 'Yönetici Onaylı',
         sinifId: null,
         tarih: '2026-12-01T09:30:00.000Z',
@@ -63,12 +95,15 @@ function varsayilanPortal(): PortalDurumu {
         egitimKod: 'EGT-003',
         egitimAd: 'Zor Durumlarda Sakin Kalma ve İtiraz Yönetimi',
         calisanAd: 'Emre Demir',
+        calisanEposta: 'emre.demir@aydinli.com.tr',
         sicilNo: '10892',
         departman: 'Zorlu Center Mağaza',
         talepEden: 'Yönetici',
         yoneticiAd: 'Selin Arslan',
         yoneticiEposta: 'selin.arslan@aydinli.com.tr',
         not: 'Ekip gelişim planı kapsamında talep edildi.',
+        yoneticiAciklamasi: 'Yönetici tarafından doğrudan talep edildi.',
+        kararTarihi: '2026-12-01T11:15:00.000Z',
         durum: 'Yönetici Onaylı',
         sinifId: null,
         tarih: '2026-12-01T11:15:00.000Z',
@@ -78,12 +113,15 @@ function varsayilanPortal(): PortalDurumu {
         egitimKod: 'EGT-005',
         egitimAd: 'Kumaşları Ayırt Etme: Doğal ve Teknik Lifler',
         calisanAd: 'Zeynep Koç',
+        calisanEposta: 'zeynep.koc@aydinli.com.tr',
         sicilNo: '11204',
         departman: 'Cevahir Mağaza',
         talepEden: 'Çalışan',
         yoneticiAd: 'Can Öz',
         yoneticiEposta: 'can.oz@aydinli.com.tr',
         not: 'Yeni sezon doğal lif ürünlerini daha iyi anlatmak istiyorum.',
+        yoneticiAciklamasi: '',
+        kararTarihi: null,
         durum: 'Yönetici Onayı Bekliyor',
         sinifId: null,
         tarih: '2026-12-02T08:45:00.000Z',
@@ -118,25 +156,84 @@ export function portalKaydet(durum: PortalDurumu): void {
   }
 }
 
-export function yoneticiMailtoLinki(talep: EgitimTalebi): string {
-  const konu = `Eğitim Talebi: ${talep.egitimAd} — ${talep.calisanAd}`;
-  const govde = [
-    `Merhaba ${talep.yoneticiAd || 'Sayın Yönetici'},`,
-    '',
-    `${talep.calisanAd} (${talep.departman}${talep.sicilNo ? `, Sicil: ${talep.sicilNo}` : ''}) aşağıdaki eğitimi talep etmektedir:`,
-    '',
-    `• Eğitim: ${talep.egitimAd} (${talep.egitimKod})`,
-    talep.not ? `• Açıklama: ${talep.not}` : '',
-    `• Talep No: ${talep.id}`,
-    '',
-    'Onaylamanız halinde talep Akademi sınıf planlamasına alınacaktır.',
-    'İyi çalışmalar,',
-    'Aydınlı Akademi',
-  ]
-    .filter((satir, i, arr) => !(satir === '' && arr[i - 1] === ''))
-    .join('\n');
+export function onayLinkiUret(talepId: string): string {
+  const taban = `${window.location.origin}${window.location.pathname}`;
+  return `${taban}#/onay/${encodeURIComponent(talepId)}`;
+}
 
-  return `mailto:${encodeURIComponent(talep.yoneticiEposta)}?subject=${encodeURIComponent(konu)}&body=${encodeURIComponent(govde)}`;
+/**
+ * Sistem üzerinden yöneticiye otomatik e-posta akışını (Power Automate / Activepieces) tetikler.
+ * Outlook açmaz; webhook URL tanımlıysa doğrudan POST atar, değilse demo modunda önizleme üretir.
+ */
+export async function yoneticiOnayMailiTetikle(talep: EgitimTalebi): Promise<{
+  gonderildi: boolean;
+  mod: 'canli' | 'demo';
+  onayLinki: string;
+  paket: Record<string, unknown>;
+}> {
+  const onayLinki = onayLinkiUret(talep.id);
+  const paket = {
+    olay: 'yonetici_onay_maili',
+    alici_eposta: talep.yoneticiEposta,
+    konu: `Eğitim Onay Talebi: ${talep.egitimAd} — ${talep.calisanAd}`,
+    mesaj: `${talep.calisanAd} (${talep.departman}), "${talep.egitimAd}" eğitimini talep etmektedir.`,
+    onay_linki: onayLinki,
+    talep,
+  };
+
+  if (!DEMO_MODU && SEPET_WEBHOOK_URL) {
+    try {
+      const res = await fetch(SEPET_WEBHOOK_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(paket),
+      });
+      return { gonderildi: res.ok, mod: 'canli', onayLinki, paket };
+    } catch {
+      return { gonderildi: false, mod: 'canli', onayLinki, paket };
+    }
+  }
+
+  return { gonderildi: true, mod: 'demo', onayLinki, paket };
+}
+
+/**
+ * Yönetici onay veya red verdiğinde çalışanın e-postasına otomatik bilgilendirme tetikler.
+ */
+export async function calisanSonucMailiTetikle(
+  talep: EgitimTalebi,
+  karar: 'onay' | 'red',
+  aciklama: string
+): Promise<{
+  gonderildi: boolean;
+  mod: 'canli' | 'demo';
+  paket: Record<string, unknown>;
+}> {
+  const kararMetni = karar === 'onay' ? 'ONAYLANDI' : 'REDDEDİLDİ';
+  const paket = {
+    olay: 'calisan_karar_maili',
+    alici_eposta: talep.calisanEposta,
+    konu: `Eğitim Talebiniz ${kararMetni}: ${talep.egitimAd}`,
+    mesaj: `Merhaba ${talep.calisanAd}, "${talep.egitimAd}" eğitim talebiniz yöneticiniz (${talep.yoneticiAd || talep.yoneticiEposta}) tarafından ${kararMetni}.${aciklama ? ` Yönetici açıklaması: "${aciklama}"` : ''}`,
+    karar,
+    yonetici_aciklamasi: aciklama,
+    talep_id: talep.id,
+  };
+
+  if (!DEMO_MODU && KARAR_WEBHOOK_URL) {
+    try {
+      const res = await fetch(KARAR_WEBHOOK_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(paket),
+      });
+      return { gonderildi: res.ok, mod: 'canli', paket };
+    } catch {
+      return { gonderildi: false, mod: 'canli', paket };
+    }
+  }
+
+  return { gonderildi: true, mod: 'demo', paket };
 }
 
 export function csvIndir(dosyaAdi: string, basliklar: string[], satirlar: string[][]) {

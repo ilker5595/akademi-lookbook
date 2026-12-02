@@ -1,17 +1,26 @@
 import { useState, type FormEvent } from 'react';
 import type { ExcelKatalogCiktisi } from '../data/excelOku.ts';
-import type { EgitimTalebi } from '../portalState.ts';
+import {
+  DEMO_DEPARTMAN_PERSONELLERI,
+  type EgitimTalebi,
+} from '../portalState.ts';
 
 interface EkipSatiri {
   ad: string;
   sicil: string;
+  eposta: string;
   departman: string;
 }
 
 interface Props {
   katalog: ExcelKatalogCiktisi;
   onTopluTalepOlustur: (
-    kayitlar: Array<Omit<EgitimTalebi, 'id' | 'tarih' | 'sinifId'>>
+    kayitlar: Array<
+      Omit<
+        EgitimTalebi,
+        'id' | 'tarih' | 'sinifId' | 'yoneticiAciklamasi' | 'kararTarihi'
+      >
+    >
   ) => void;
 }
 
@@ -21,8 +30,12 @@ export function YoneticiTalepEkrani({ katalog, onTopluTalepOlustur }: Props) {
   const [seciliEgitimKod, setSeciliEgitimKod] = useState(
     katalog.egitimler[0]?.kod ?? ''
   );
+  const [seciliDepartman, setSeciliDepartman] = useState(
+    Object.keys(DEMO_DEPARTMAN_PERSONELLERI)[0]
+  );
+  const [topluYapistir, setTopluYapistir] = useState('');
   const [ekip, setEkip] = useState<EkipSatiri[]>([
-    { ad: '', sicil: '', departman: '' },
+    { ad: '', sicil: '', eposta: '', departman: '' },
   ]);
   const [not, setNot] = useState('');
   const [basariSayisi, setBasariSayisi] = useState<number | null>(null);
@@ -34,11 +47,50 @@ export function YoneticiTalepEkrani({ katalog, onTopluTalepOlustur }: Props) {
   }
 
   function satirEkle() {
-    setEkip((prev) => [...prev, { ad: '', sicil: '', departman: '' }]);
+    setEkip((prev) => [...prev, { ad: '', sicil: '', eposta: '', departman: '' }]);
   }
 
   function satirSil(index: number) {
     setEkip((prev) => (prev.length <= 1 ? prev : prev.filter((_, i) => i !== index)));
+  }
+
+  function departmandanTopluEkle() {
+    const kisiler = DEMO_DEPARTMAN_PERSONELLERI[seciliDepartman] ?? [];
+    if (kisiler.length === 0) return;
+    const yeniSatirlar: EkipSatiri[] = kisiler.map((k) => ({
+      ad: k.ad,
+      sicil: k.sicil,
+      eposta: k.eposta,
+      departman: seciliDepartman,
+    }));
+    setEkip((prev) => {
+      const mevcutDolu = prev.filter((s) => s.ad.trim());
+      return [...mevcutDolu, ...yeniSatirlar];
+    });
+  }
+
+  function metindenTopluEkle() {
+    const satirlar = topluYapistir
+      .split(/\r?\n/)
+      .map((s) => s.trim())
+      .filter(Boolean);
+    if (satirlar.length === 0) return;
+
+    const eklenenler: EkipSatiri[] = satirlar.map((satir) => {
+      const parcalar = satir.split(/[,;\t]+/).map((p) => p.trim());
+      return {
+        ad: parcalar[0] ?? '',
+        sicil: parcalar[1] ?? '',
+        eposta: parcalar[2] ?? '',
+        departman: parcalar[3] ?? seciliDepartman,
+      };
+    });
+
+    setEkip((prev) => {
+      const mevcutDolu = prev.filter((s) => s.ad.trim());
+      return [...mevcutDolu, ...eklenenler];
+    });
+    setTopluYapistir('');
   }
 
   function gonder(ev: FormEvent) {
@@ -51,18 +103,19 @@ export function YoneticiTalepEkrani({ katalog, onTopluTalepOlustur }: Props) {
       egitimKod: egitim.kod,
       egitimAd: egitim.ad,
       calisanAd: k.ad.trim(),
+      calisanEposta: k.eposta.trim(),
       sicilNo: k.sicil.trim(),
-      departman: k.departman.trim() || 'Belirtilmedi',
+      departman: k.departman.trim() || seciliDepartman,
       talepEden: 'Yönetici' as const,
       yoneticiAd: yoneticiAd.trim() || 'Yönetici',
       yoneticiEposta: yoneticiEposta.trim(),
-      not: not.trim() || 'Yönetici tarafından ekip için talep edildi.',
+      not: not.trim() || 'Yönetici tarafından departman için toplu talep edildi.',
       durum: 'Yönetici Onaylı' as const,
     }));
 
     onTopluTalepOlustur(yeniKayitlar);
     setBasariSayisi(yeniKayitlar.length);
-    setEkip([{ ad: '', sicil: '', departman: '' }]);
+    setEkip([{ ad: '', sicil: '', eposta: '', departman: '' }]);
     setNot('');
   }
 
@@ -72,16 +125,16 @@ export function YoneticiTalepEkrani({ katalog, onTopluTalepOlustur }: Props) {
         <div className="arsha-section-title">
           <h2>Yönetici Ekip Eğitim Talebi</h2>
           <p>
-            Ekibinizdeki bir veya birden fazla çalışan için doğrudan eğitim seçip
-            Akademi kayıtlarına iletin. Yönetici talepleri onaylı olarak doğrudan sınıf
-            planlamasına düşer.
+            Departmanınızdaki tüm katılımcıları tek tıkla veya Excel&apos;den yapıştırarak
+            toplu ekleyin; seçtiğiniz eğitim doğrudan onaylı olarak Akademi kayıtlarına
+            düşsün.
           </p>
         </div>
 
         {basariSayisi !== null && (
           <div className="alert-ok" style={{ marginBottom: 20 }}>
             <strong>{basariSayisi} çalışan</strong> için eğitim talebi{' '}
-            <strong>Yönetici Onaylı</strong> olarak Akademi kayıtlarına eklendi!
+            <strong>Yönetici Onaylı</strong> olarak Akademi kayıtlarına iletildi!
           </div>
         )}
 
@@ -124,6 +177,73 @@ export function YoneticiTalepEkrani({ katalog, onTopluTalepOlustur }: Props) {
             </select>
           </label>
 
+          {/* Departmandan veya Excel'den Toplu Katılımcı Ekleme */}
+          <div
+            className="mt-3"
+            style={{
+              padding: 16,
+              borderRadius: 10,
+              background: '#f0f7fc',
+              border: '1px solid #cce7f7',
+            }}
+          >
+            <strong style={{ color: 'var(--arsha-navy)' }}>
+              Departman Katılımcılarını Toplu Ekle
+            </strong>
+            <div
+              className="mt-2"
+              style={{
+                display: 'flex',
+                gap: 10,
+                flexWrap: 'wrap',
+                alignItems: 'center',
+              }}
+            >
+              <select
+                value={seciliDepartman}
+                onChange={(e) => setSeciliDepartman(e.target.value)}
+                style={{
+                  padding: '9px 12px',
+                  borderRadius: 8,
+                  border: '1px solid #cbd5e1',
+                  background: '#fff',
+                }}
+              >
+                {Object.keys(DEMO_DEPARTMAN_PERSONELLERI).map((dep) => (
+                  <option key={dep} value={dep}>
+                    {dep} ({DEMO_DEPARTMAN_PERSONELLERI[dep].length} kişi)
+                  </option>
+                ))}
+              </select>
+              <button
+                type="button"
+                className="btn btn-sm"
+                onClick={departmandanTopluEkle}
+              >
+                Tüm Departmanı Listeye Ekle
+              </button>
+            </div>
+
+            <div className="mt-2">
+              <label className="field">
+                Veya Excel&apos;den Toplu Yapıştır (Her satıra: Ad Soyad, Sicil, E-posta)
+                <textarea
+                  rows={3}
+                  value={topluYapistir}
+                  onChange={(e) => setTopluYapistir(e.target.value)}
+                  placeholder={'Örn:\nAli Veli, 10511, ali.veli@aydinli.com.tr\nSeda Yılmaz, 10512, seda.yilmaz@aydinli.com.tr'}
+                />
+              </label>
+              <button
+                type="button"
+                className="btn btn-outline btn-sm mt-1"
+                onClick={metindenTopluEkle}
+              >
+                Yapıştırılanları Toplu Ekle
+              </button>
+            </div>
+          </div>
+
           <div className="mt-3">
             <div
               style={{
@@ -135,20 +255,17 @@ export function YoneticiTalepEkrani({ katalog, onTopluTalepOlustur }: Props) {
               }}
             >
               <strong style={{ color: 'var(--arsha-navy)' }}>
-                Katılacak Ekip Çalışanları
+                Katılacak Çalışan Listesi ({ekip.filter((k) => k.ad.trim()).length}{' '}
+                kişi)
               </strong>
               <button
                 type="button"
                 className="btn btn-outline btn-sm"
                 onClick={satirEkle}
               >
-                + Çalışan Satırı Ekle
+                + Tek Satır Ekle
               </button>
             </div>
-            <p className="small muted mt-1">
-              SAP entegrasyonu aktif olduğunda ekibinizdeki çalışanlar burada otomatik
-              listelenecektir.
-            </p>
 
             <div style={{ display: 'grid', gap: 10, marginTop: 12 }}>
               {ekip.map((satir, idx) => (
@@ -156,7 +273,7 @@ export function YoneticiTalepEkrani({ katalog, onTopluTalepOlustur }: Props) {
                   key={idx}
                   style={{
                     display: 'grid',
-                    gridTemplateColumns: 'repeat(auto-fit, minmax(170px, 1fr))',
+                    gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))',
                     gap: 10,
                     alignItems: 'end',
                     padding: 12,
@@ -178,17 +295,26 @@ export function YoneticiTalepEkrani({ katalog, onTopluTalepOlustur }: Props) {
                     <input
                       value={satir.sicil}
                       onChange={(e) => satirGuncelle(idx, 'sicil', e.target.value)}
-                      placeholder="Örn: 11420"
+                      placeholder="11420"
                     />
                   </label>
                   <label className="field">
-                    Departman / Mağaza
+                    E-posta
+                    <input
+                      type="email"
+                      value={satir.eposta}
+                      onChange={(e) => satirGuncelle(idx, 'eposta', e.target.value)}
+                      placeholder="ad@aydinli.com.tr"
+                    />
+                  </label>
+                  <label className="field">
+                    Departman
                     <input
                       value={satir.departman}
                       onChange={(e) =>
                         satirGuncelle(idx, 'departman', e.target.value)
                       }
-                      placeholder="Örn: Zorlu Mağaza"
+                      placeholder="Mağaza / Birim"
                     />
                   </label>
                   {ekip.length > 1 && (

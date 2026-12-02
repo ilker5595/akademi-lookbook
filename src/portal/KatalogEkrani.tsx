@@ -3,30 +3,46 @@ import { MARKA } from '../config.ts';
 import type { ExcelEgitim, ExcelKatalogCiktisi } from '../data/excelOku.ts';
 import { asciiKatla } from '../engine/arama.ts';
 import { enoctaEgitimLinki } from '../integrations/enocta.ts';
-import { yoneticiMailtoLinki, type EgitimTalebi } from '../portalState.ts';
+import {
+  yoneticiOnayMailiTetikle,
+  type EgitimTalebi,
+} from '../portalState.ts';
 
 interface Props {
   katalog: ExcelKatalogCiktisi;
   onTalepOlustur: (
-    yeni: Omit<EgitimTalebi, 'id' | 'tarih' | 'sinifId'>
+    yeni: Omit<
+      EgitimTalebi,
+      'id' | 'tarih' | 'sinifId' | 'yoneticiAciklamasi' | 'kararTarihi'
+    >
   ) => EgitimTalebi;
+  onOnayEkraninaGit: (talepId: string) => void;
 }
 
-export function KatalogEkrani({ katalog, onTalepOlustur }: Props) {
+export function KatalogEkrani({
+  katalog,
+  onTalepOlustur,
+  onOnayEkraninaGit,
+}: Props) {
   const [arama, setArama] = useState('');
   const [seciliKategori, setSeciliKategori] = useState('Tümü');
   const [seciliTur, setSeciliTur] = useState('Tümü');
   const [detayEgitim, setDetayEgitim] = useState<ExcelEgitim | null>(null);
   const [talepEgitim, setTalepEgitim] = useState<ExcelEgitim | null>(null);
 
-  // Çalışan talep formu
   const [calisanAd, setCalisanAd] = useState('');
+  const [calisanEposta, setCalisanEposta] = useState('');
   const [sicilNo, setSicilNo] = useState('');
   const [departman, setDepartman] = useState('');
   const [yoneticiAd, setYoneticiAd] = useState('');
   const [yoneticiEposta, setYoneticiEposta] = useState('');
   const [not, setNot] = useState('');
-  const [sonOlusanTalep, setSonOlusanTalep] = useState<EgitimTalebi | null>(null);
+  const [gonderimSonucu, setGonderimSonucu] = useState<{
+    talep: EgitimTalebi;
+    mod: 'canli' | 'demo';
+    onayLinki: string;
+  } | null>(null);
+  const [gonderiliyor, setGonderiliyor] = useState(false);
 
   const kategoriler = useMemo(() => {
     const set = new Set(katalog.egitimler.map((e) => e.kategori).filter(Boolean));
@@ -62,17 +78,20 @@ export function KatalogEkrani({ katalog, onTalepOlustur }: Props) {
 
   function talepModalAc(egitim: ExcelEgitim) {
     setDetayEgitim(null);
-    setSonOlusanTalep(null);
+    setGonderimSonucu(null);
     setTalepEgitim(egitim);
   }
 
-  function talepGonder(ev: FormEvent) {
+  async function talepGonder(ev: FormEvent) {
     ev.preventDefault();
     if (!talepEgitim || !calisanAd.trim() || !yoneticiEposta.trim()) return;
+    setGonderiliyor(true);
+
     const kayit = onTalepOlustur({
       egitimKod: talepEgitim.kod,
       egitimAd: talepEgitim.ad,
       calisanAd: calisanAd.trim(),
+      calisanEposta: calisanEposta.trim(),
       sicilNo: sicilNo.trim(),
       departman: departman.trim() || 'Belirtilmedi',
       talepEden: 'Çalışan',
@@ -81,8 +100,15 @@ export function KatalogEkrani({ katalog, onTalepOlustur }: Props) {
       not: not.trim(),
       durum: 'Yönetici Onayı Bekliyor',
     });
-    setSonOlusanTalep(kayit);
+
+    const mailRes = await yoneticiOnayMailiTetikle(kayit);
+    setGonderimSonucu({
+      talep: kayit,
+      mod: mailRes.mod,
+      onayLinki: mailRes.onayLinki,
+    });
     setNot('');
+    setGonderiliyor(false);
   }
 
   return (
@@ -118,8 +144,8 @@ export function KatalogEkrani({ katalog, onTalepOlustur }: Props) {
           </div>
 
           <div className="small" style={{ opacity: 0.85 }}>
-            Kaynak: <strong>{katalog.kaynakDosya}</strong> · Toplam{' '}
-            <strong>{katalog.egitimler.length}</strong> eğitim · Son güncelleme:{' '}
+            Toplam <strong>{katalog.egitimler.length}</strong> güncel eğitim · Son
+            güncelleme:{' '}
             {new Date(katalog.guncellemeZamani).toLocaleDateString('tr-TR')}
           </div>
         </div>
@@ -220,7 +246,7 @@ export function KatalogEkrani({ katalog, onTalepOlustur }: Props) {
         </div>
       </section>
 
-      {/* Eğitim Detay Modalı — Excel'deki TÜM bilgiler */}
+      {/* Eğitim Detay Modalı */}
       {detayEgitim && (
         <div
           className="modal-backdrop"
@@ -367,7 +393,7 @@ export function KatalogEkrani({ katalog, onTalepOlustur }: Props) {
         </div>
       )}
 
-      {/* Çalışan Eğitim Talep Modalı */}
+      {/* Çalışan Eğitim Talep Modalı — Outlook açmaz, sistem üzerinden gönderir */}
       {talepEgitim && (
         <div
           className="modal-backdrop"
@@ -390,23 +416,61 @@ export function KatalogEkrani({ katalog, onTalepOlustur }: Props) {
               </button>
             </div>
 
-            {sonOlusanTalep ? (
+            {gonderimSonucu ? (
               <div>
                 <div className="alert-ok">
-                  <strong>Talebiniz Akademi kayıtlarına alındı ({sonOlusanTalep.id})!</strong>
+                  <strong>
+                    Talebiniz sistem üzerinden iletildi ({gonderimSonucu.talep.id})!
+                  </strong>
                   <p style={{ margin: '6px 0 0' }}>
-                    Yönetici onayı için <strong>{sonOlusanTalep.yoneticiEposta}</strong>{' '}
-                    adresine iletilecek bildirim hazırlandı.
+                    <strong>{gonderimSonucu.talep.yoneticiEposta}</strong> adresine
+                    otomatik onay e-postası tetiklendi ve talep Akademi kayıtlarına
+                    alındı. Yöneticiniz onay/red verdiğinde sonuç{' '}
+                    <strong>{gonderimSonucu.talep.calisanEposta}</strong> adresinize
+                    otomatik e-posta ile bildirilecektir.
                   </p>
                 </div>
 
-                <div className="mt-2" style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
-                  <a
-                    href={yoneticiMailtoLinki(sonOlusanTalep)}
-                    className="btn"
-                  >
-                    Yöneticiye E-posta Gönder (Outlook) ↗
-                  </a>
+                {/* Yöneticiye giden e-postanın birebir önizlemesi */}
+                <div className="alert-info mt-2">
+                  <strong>
+                    Yöneticiye Giden E-posta Önizlemesi{' '}
+                    {gonderimSonucu.mod === 'demo' ? '(Demo Modu)' : ''}
+                  </strong>
+                  <div className="small mt-1">
+                    <div>
+                      <strong>Kime:</strong> {gonderimSonucu.talep.yoneticiEposta}
+                    </div>
+                    <div>
+                      <strong>Konu:</strong> Eğitim Onay Talebi:{' '}
+                      {gonderimSonucu.talep.egitimAd} —{' '}
+                      {gonderimSonucu.talep.calisanAd}
+                    </div>
+                    <p style={{ margin: '8px 0' }}>
+                      {gonderimSonucu.talep.calisanAd} (
+                      {gonderimSonucu.talep.departman}), &ldquo;
+                      {gonderimSonucu.talep.egitimAd}&rdquo; eğitimini talep
+                      etmektedir. Talebi onaylamak veya reddetmek için aşağıdaki
+                      butona tıklayın:
+                    </p>
+                    <button
+                      type="button"
+                      className="btn btn-navy btn-sm"
+                      onClick={() => {
+                        const id = gonderimSonucu.talep.id;
+                        setTalepEgitim(null);
+                        onOnayEkraninaGit(id);
+                      }}
+                    >
+                      Talebi İncele ve Onayla / Reddet →
+                    </button>
+                  </div>
+                </div>
+
+                <div
+                  className="mt-2"
+                  style={{ display: 'flex', justifyContent: 'flex-end' }}
+                >
                   <button
                     type="button"
                     className="btn btn-outline"
@@ -426,6 +490,16 @@ export function KatalogEkrani({ katalog, onTalepOlustur }: Props) {
                       value={calisanAd}
                       onChange={(e) => setCalisanAd(e.target.value)}
                       placeholder="Örn: İlker Erdoğan"
+                    />
+                  </label>
+                  <label className="field">
+                    E-posta Adresiniz (Onay/Red sonucu için) *
+                    <input
+                      type="email"
+                      required
+                      value={calisanEposta}
+                      onChange={(e) => setCalisanEposta(e.target.value)}
+                      placeholder="ad.soyad@aydinli.com.tr"
                     />
                   </label>
                   <label className="field">
@@ -453,18 +527,17 @@ export function KatalogEkrani({ katalog, onTalepOlustur }: Props) {
                       placeholder="Örn: Gamze Atamer"
                     />
                   </label>
+                  <label className="field">
+                    Yönetici E-posta Adresi *
+                    <input
+                      type="email"
+                      required
+                      value={yoneticiEposta}
+                      onChange={(e) => setYoneticiEposta(e.target.value)}
+                      placeholder="yonetici@aydinli.com.tr"
+                    />
+                  </label>
                 </div>
-
-                <label className="field mt-2">
-                  Yönetici E-posta Adresi *
-                  <input
-                    type="email"
-                    required
-                    value={yoneticiEposta}
-                    onChange={(e) => setYoneticiEposta(e.target.value)}
-                    placeholder="yonetici@aydinli.com.tr"
-                  />
-                </label>
 
                 <label className="field mt-2">
                   Kısa Not (İsteğe bağlı)
@@ -487,8 +560,14 @@ export function KatalogEkrani({ katalog, onTalepOlustur }: Props) {
                   >
                     İptal
                   </button>
-                  <button type="submit" className="btn">
-                    Talebi Gönder ve Yöneticime Bildir
+                  <button
+                    type="submit"
+                    className="btn"
+                    disabled={gonderiliyor}
+                  >
+                    {gonderiliyor
+                      ? 'Gönderiliyor...'
+                      : 'Talebi Sistem Üzerinden Gönder'}
                   </button>
                 </div>
               </form>

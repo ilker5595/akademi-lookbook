@@ -178,7 +178,8 @@ export function AkademiEkrani({
             </thead>
             <tbody>
               {portal.talepler.map((t) => {
-                const secilebilir = t.durum !== 'Sınıfa Atandı';
+                const secilebilir =
+                  t.durum !== 'Sınıfa Atandı' && t.durum !== 'Yönetici Reddetti';
                 const durumSinif =
                   t.durum === 'Sınıfa Atandı'
                     ? 'badge-ok'
@@ -201,6 +202,9 @@ export function AkademiEkrani({
                       {t.sicilNo && (
                         <div className="small muted">Sicil: {t.sicilNo}</div>
                       )}
+                      {t.calisanEposta && (
+                        <div className="small muted">{t.calisanEposta}</div>
+                      )}
                     </td>
                     <td>{t.departman}</td>
                     <td>
@@ -212,19 +216,32 @@ export function AkademiEkrani({
                       <div className="small muted mt-1">
                         {t.yoneticiEposta || t.yoneticiAd}
                       </div>
+                      {t.yoneticiAciklamasi && (
+                        <div className="small muted">
+                          Not: &ldquo;{t.yoneticiAciklamasi}&rdquo;
+                        </div>
+                      )}
                     </td>
                     <td>
                       <span className={`badge ${durumSinif}`}>{t.durum}</span>
                     </td>
                     <td>
                       {t.durum === 'Yönetici Onayı Bekliyor' ? (
-                        <button
-                          type="button"
-                          className="btn btn-outline btn-sm"
-                          onClick={() => onTalepOnayla(t.id)}
-                        >
-                          Onaylandı İşaretle
-                        </button>
+                        <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
+                          <a
+                            href={`#/onay/${t.id}`}
+                            className="btn btn-outline btn-sm"
+                          >
+                            Onay Linki
+                          </a>
+                          <button
+                            type="button"
+                            className="btn btn-outline btn-sm"
+                            onClick={() => onTalepOnayla(t.id)}
+                          >
+                            Onayla
+                          </button>
+                        </div>
                       ) : (
                         <span className="small muted">—</span>
                       )}

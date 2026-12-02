@@ -1,9 +1,9 @@
 import { useEffect, useState } from 'react';
 import { MARKA } from './config.ts';
 import type { ExcelKatalogCiktisi } from './data/excelOku.ts';
-import { AkademiEkrani } from './portal/AkademiEkrani.tsx';
-import { ExcelEntegrasyonEkrani } from './portal/ExcelEntegrasyonEkrani.tsx';
+import { AdminPaneli } from './portal/AdminPaneli.tsx';
 import { KatalogEkrani } from './portal/KatalogEkrani.tsx';
+import { YoneticiOnayEkrani } from './portal/YoneticiOnayEkrani.tsx';
 import { YoneticiTalepEkrani } from './portal/YoneticiTalepEkrani.tsx';
 import {
   portalKaydet,
@@ -13,25 +13,33 @@ import {
   type PortalDurumu,
 } from './portalState.ts';
 
-type Sekme = 'katalog' | 'yonetici' | 'akademi' | 'excel';
+type Rota =
+  | { sayfa: 'katalog' }
+  | { sayfa: 'yonetici' }
+  | { sayfa: 'admin' }
+  | { sayfa: 'onay'; talepId: string };
 
 interface BeforeInstallPromptEvent extends Event {
   prompt: () => Promise<void>;
   userChoice: Promise<{ outcome: 'accepted' | 'dismissed' }>;
 }
 
-function sekmeAl(hash: string): Sekme {
+function rotaOku(hash: string): Rota {
   const temiz = (hash || '').replace(/^#\/?/, '').split('?')[0];
-  if (temiz === 'yonetici') return 'yonetici';
-  if (temiz === 'akademi') return 'akademi';
-  if (temiz === 'excel') return 'excel';
-  return 'katalog';
+  if (temiz === 'yonetici') return { sayfa: 'yonetici' };
+  if (temiz === 'admin' || temiz === 'akademi' || temiz === 'excel') {
+    return { sayfa: 'admin' };
+  }
+  if (temiz.startsWith('onay/')) {
+    return { sayfa: 'onay', talepId: decodeURIComponent(temiz.slice(5)) };
+  }
+  return { sayfa: 'katalog' };
 }
 
 export default function App() {
   const [katalog, setKatalog] = useState<ExcelKatalogCiktisi | null>(null);
   const [hata, setHata] = useState<string | null>(null);
-  const [sekme, setSekme] = useState<Sekme>(() => sekmeAl(window.location.hash));
+  const [rota, setRota] = useState<Rota>(() => rotaOku(window.location.hash));
   const [portal, setPortal] = useState<PortalDurumu>(() => portalYukle());
   const [yuklemeOlayi, setYuklemeOlayi] =
     useState<BeforeInstallPromptEvent | null>(null);
@@ -51,7 +59,7 @@ export default function App() {
   }, []);
 
   useEffect(() => {
-    const onHash = () => setSekme(sekmeAl(window.location.hash));
+    const onHash = () => setRota(rotaOku(window.location.hash));
     window.addEventListener('hashchange', onHash);
     return () => window.removeEventListener('hashchange', onHash);
   }, []);
@@ -65,9 +73,9 @@ export default function App() {
     return () => window.removeEventListener('beforeinstallprompt', dinle);
   }, []);
 
-  function gitSekme(yeni: Sekme) {
-    setSekme(yeni);
-    window.location.hash = yeni === 'katalog' ? '#/' : `#/${yeni}`;
+  function git(hedefHash: string) {
+    window.location.hash = hedefHash;
+    setRota(rotaOku(hedefHash));
     window.scrollTo({ top: 0 });
   }
 
@@ -80,13 +88,18 @@ export default function App() {
   }
 
   function tekTalepOlustur(
-    yeni: Omit<EgitimTalebi, 'id' | 'tarih' | 'sinifId'>
+    yeni: Omit<
+      EgitimTalebi,
+      'id' | 'tarih' | 'sinifId' | 'yoneticiAciklamasi' | 'kararTarihi'
+    >
   ): EgitimTalebi {
     const kayit: EgitimTalebi = {
       ...yeni,
       id: 'TLP-' + Math.floor(1000 + Math.random() * 9000),
       tarih: new Date().toISOString(),
       sinifId: null,
+      yoneticiAciklamasi: '',
+      kararTarihi: null,
     };
     portalGuncelle((p) => ({
       ...p,
@@ -96,7 +109,12 @@ export default function App() {
   }
 
   function topluTalepOlustur(
-    liste: Array<Omit<EgitimTalebi, 'id' | 'tarih' | 'sinifId'>>
+    liste: Array<
+      Omit<
+        EgitimTalebi,
+        'id' | 'tarih' | 'sinifId' | 'yoneticiAciklamasi' | 'kararTarihi'
+      >
+    >
   ) {
     const simdi = new Date().toISOString();
     const yeniKayitlar: EgitimTalebi[] = liste.map((item, i) => ({
@@ -104,6 +122,8 @@ export default function App() {
       id: 'TLP-' + Math.floor(1000 + Math.random() * 8000 + i),
       tarih: simdi,
       sinifId: null,
+      yoneticiAciklamasi: 'Yönetici tarafından doğrudan talep edildi.',
+      kararTarihi: simdi,
     }));
     portalGuncelle((p) => ({
       ...p,
@@ -111,13 +131,28 @@ export default function App() {
     }));
   }
 
-  function talepOnayla(talepId: string) {
+  function yoneticiKarariKaydet(
+    talepId: string,
+    karar: 'onay' | 'red',
+    aciklama: string
+  ) {
     portalGuncelle((p) => ({
       ...p,
       talepler: p.talepler.map((t) =>
-        t.id === talepId ? { ...t, durum: 'Yönetici Onaylı' } : t
+        t.id === talepId
+          ? {
+              ...t,
+              durum: karar === 'onay' ? 'Yönetici Onaylı' : 'Yönetici Reddetti',
+              yoneticiAciklamasi: aciklama,
+              kararTarihi: new Date().toISOString(),
+            }
+          : t
       ),
     }));
+  }
+
+  function talepOnayla(talepId: string) {
+    yoneticiKarariKaydet(talepId, 'onay', 'Akademi panelinden onaylandı.');
   }
 
   function sinifOlustur(sinif: Omit<AkademiSinifi, 'id' | 'olusturmaTarihi'>) {
@@ -144,10 +179,6 @@ export default function App() {
     if (sonuc.outcome === 'accepted') setYuklemeOlayi(null);
   }
 
-  const bekleyenSayisi = portal.talepler.filter(
-    (t) => t.durum !== 'Sınıfa Atandı'
-  ).length;
-
   return (
     <>
       {!gomuluMod && (
@@ -158,7 +189,7 @@ export default function App() {
               className="arsha-brand"
               onClick={(e) => {
                 e.preventDefault();
-                gitSekme('katalog');
+                git('#/');
               }}
             >
               <span className="arsha-logo-mark">AA</span>
@@ -168,34 +199,17 @@ export default function App() {
             <nav className="arsha-nav" aria-label="Ana menü">
               <button
                 type="button"
-                className={`arsha-nav-btn ${sekme === 'katalog' ? 'active' : ''}`}
-                onClick={() => gitSekme('katalog')}
+                className={`arsha-nav-btn ${rota.sayfa === 'katalog' ? 'active' : ''}`}
+                onClick={() => git('#/')}
               >
                 Eğitim Kataloğu
               </button>
               <button
                 type="button"
-                className={`arsha-nav-btn ${sekme === 'yonetici' ? 'active' : ''}`}
-                onClick={() => gitSekme('yonetici')}
+                className={`arsha-nav-btn ${rota.sayfa === 'yonetici' ? 'active' : ''}`}
+                onClick={() => git('#/yonetici')}
               >
                 Yönetici Talebi
-              </button>
-              <button
-                type="button"
-                className={`arsha-nav-btn ${sekme === 'akademi' ? 'active' : ''}`}
-                onClick={() => gitSekme('akademi')}
-              >
-                Akademi &amp; Sınıflar
-                {bekleyenSayisi > 0 && (
-                  <span className="arsha-pill-count">{bekleyenSayisi}</span>
-                )}
-              </button>
-              <button
-                type="button"
-                className={`arsha-nav-btn ${sekme === 'excel' ? 'active' : ''}`}
-                onClick={() => gitSekme('excel')}
-              >
-                Excel &amp; Entegrasyon
               </button>
               {yuklemeOlayi && (
                 <button
@@ -206,6 +220,15 @@ export default function App() {
                   Masaüstüne Yükle
                 </button>
               )}
+              <button
+                type="button"
+                className={`arsha-nav-btn ${rota.sayfa === 'admin' ? 'active' : ''}`}
+                style={{ opacity: 0.72, fontSize: 12 }}
+                onClick={() => git('#/admin')}
+                title="Yalnızca Akademi yöneticileri içindir"
+              >
+                Admin
+              </button>
             </nav>
           </div>
         </header>
@@ -228,34 +251,36 @@ export default function App() {
           </section>
         )}
 
-        {katalog && sekme === 'katalog' && (
+        {katalog && rota.sayfa === 'katalog' && (
           <KatalogEkrani
             katalog={katalog}
             onTalepOlustur={tekTalepOlustur}
+            onOnayEkraninaGit={(id) => git(`#/onay/${id}`)}
           />
         )}
 
-        {katalog && sekme === 'yonetici' && (
+        {katalog && rota.sayfa === 'yonetici' && (
           <YoneticiTalepEkrani
             katalog={katalog}
             onTopluTalepOlustur={topluTalepOlustur}
           />
         )}
 
-        {katalog && sekme === 'akademi' && (
-          <AkademiEkrani
-            portal={portal}
-            onTalepOnayla={talepOnayla}
-            onSinifOlustur={sinifOlustur}
+        {rota.sayfa === 'onay' && (
+          <YoneticiOnayEkrani
+            talep={portal.talepler.find((t) => t.id === rota.talepId)}
+            onKararKaydet={yoneticiKarariKaydet}
+            onKatalogaDon={() => git('#/')}
           />
         )}
 
-        {katalog && sekme === 'excel' && (
-          <ExcelEntegrasyonEkrani
+        {katalog && rota.sayfa === 'admin' && (
+          <AdminPaneli
             katalog={katalog}
-            onYeniExcelYukle={(yeni) => {
-              setKatalog(yeni);
-            }}
+            portal={portal}
+            onTalepOnayla={talepOnayla}
+            onSinifOlustur={sinifOlustur}
+            onYeniExcelYukle={setKatalog}
           />
         )}
       </main>
