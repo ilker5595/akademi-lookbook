@@ -28,7 +28,11 @@ export function AcikEgitimlerEkrani() {
             <button
               type="button"
               className="btn btn-outline"
-              style={{ color: '#fff', borderColor: 'rgba(255,255,255,0.45)' }}
+              style={{
+                background: 'rgba(255,255,255,0.12)',
+                color: '#ffffff',
+                borderColor: 'rgba(255,255,255,0.65)',
+              }}
               onClick={() => {
                 setYuklendi(false);
                 setYenilemeSayaci((c) => c + 1);
