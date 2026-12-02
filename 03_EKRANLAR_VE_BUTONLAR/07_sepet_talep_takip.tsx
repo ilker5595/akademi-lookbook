@@ -1,0 +1,1 @@
+../src/screens/Sepet.tsx

@@ -1,0 +1,1 @@
+../docs/VERI_SOZLUGU.md
