@@ -1,0 +1,31 @@
+{
+  "_ornek": true,
+  "kayitlar": [
+    {"kapsul_id":"KPS-01","sira":1,"egitim_id":"EGT-003"},
+    {"kapsul_id":"KPS-01","sira":2,"egitim_id":"EGT-005"},
+    {"kapsul_id":"KPS-01","sira":3,"egitim_id":"EGT-008"},
+    {"kapsul_id":"KPS-02","sira":1,"egitim_id":"EGT-003"},
+    {"kapsul_id":"KPS-02","sira":2,"egitim_id":"EGT-012"},
+    {"kapsul_id":"KPS-02","sira":3,"egitim_id":"EGT-007"},
+    {"kapsul_id":"KPS-03","sira":1,"egitim_id":"EGT-016"},
+    {"kapsul_id":"KPS-03","sira":2,"egitim_id":"EGT-018"},
+    {"kapsul_id":"KPS-04","sira":1,"egitim_id":"EGT-002"},
+    {"kapsul_id":"KPS-04","sira":2,"egitim_id":"EGT-005"},
+    {"kapsul_id":"KPS-04","sira":3,"egitim_id":"EGT-006"},
+    {"kapsul_id":"KPS-05","sira":1,"egitim_id":"EGT-005"},
+    {"kapsul_id":"KPS-05","sira":2,"egitim_id":"EGT-010"},
+    {"kapsul_id":"KPS-05","sira":3,"egitim_id":"EGT-011"},
+    {"kapsul_id":"KPS-06","sira":1,"egitim_id":"EGT-014"},
+    {"kapsul_id":"KPS-06","sira":2,"egitim_id":"EGT-016"},
+    {"kapsul_id":"KPS-06","sira":3,"egitim_id":"EGT-017"},
+    {"kapsul_id":"KPS-07","sira":1,"egitim_id":"EGT-014"},
+    {"kapsul_id":"KPS-07","sira":2,"egitim_id":"EGT-016"},
+    {"kapsul_id":"KPS-07","sira":3,"egitim_id":"EGT-018"},
+    {"kapsul_id":"KPS-08","sira":1,"egitim_id":"EGT-015"},
+    {"kapsul_id":"KPS-08","sira":2,"egitim_id":"EGT-019"},
+    {"kapsul_id":"KPS-08","sira":3,"egitim_id":"EGT-020"},
+    {"kapsul_id":"KPS-09","sira":1,"egitim_id":"EGT-019"},
+    {"kapsul_id":"KPS-09","sira":2,"egitim_id":"EGT-020"},
+    {"kapsul_id":"KPS-09","sira":3,"egitim_id":"EGT-021"}
+  ]
+}

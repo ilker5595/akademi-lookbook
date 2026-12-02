@@ -1,0 +1,14 @@
+{
+  "_ornek": true,
+  "kayitlar": [
+    {"kapsul_id":"KPS-01","ad":"İlk 90 Gün: Mağaza Zemini","tip":"hizli_kazanim","hedef_unvan":"SD-01","aciklama":"Kısa video ve mikro pratiklerle sahada ilk izlenimi ve ürün hakimiyetini güçlendir."},
+    {"kapsul_id":"KPS-02","ad":"Hızlı İtiraz ve Omnichannel Çözümleri","tip":"hizli_kazanim","hedef_unvan":"SD-01","aciklama":"Zor müşteri anlarını ve kasa/online sipariş akışlarını 2 saat altı modüllerle çöz."},
+    {"kapsul_id":"KPS-03","ad":"Saha Liderine Hızlı Araçlar","tip":"hizli_kazanim","hedef_unvan":"MMY-01","aciklama":"Sabah briefi ve günlük KPI okuma alışkanlığını kısa adımlarla vardiya rutinine ekle."},
+    {"kapsul_id":"KPS-04","ad":"Müşteri İhtiyacı ve Kombin Ustalığı","tip":"derin_uzmanlik","hedef_unvan":"SD-01","aciklama":"İhtiyaç analizinden kombine ve kumaş bilgisine uzanan derin satış deneyimi."},
+    {"kapsul_id":"KPS-05","ad":"Görsel Standarttan Vitrin Kurgusuna","tip":"derin_uzmanlik","hedef_unvan":"GD-01","aciklama":"Katlama temelinden satış verisine dayalı vitrin kompozisyonuna tam uzmanlık yolu."},
+    {"kapsul_id":"KPS-06","ad":"Ticari Planlama ve Denetim Hakimiyeti","tip":"derin_uzmanlik","hedef_unvan":"MM-01","aciklama":"KPI okumadan kategori kârlılığına ve çoklu vardiya denetim hazırlığına derinleşme."},
+    {"kapsul_id":"KPS-07","ad":"Danışmandan Müdür Yardımcılığına","tip":"kariyer_sicramasi","hedef_unvan":"MMY-01","aciklama":"Satış deneyimini vardiya yönetimi, KPI okuma ve sabah briefi koçluğuyla bir üst basamağa taşı."},
+    {"kapsul_id":"KPS-08","ad":"Müdür Yardımcısından Mağaza Müdürlüğüne","tip":"kariyer_sicramasi","hedef_unvan":"MM-01","aciklama":"Ekip motivasyonu, zor konuşmalar ve ticari kârlılık ile mağaza liderliğine hazırlan."},
+    {"kapsul_id":"KPS-09","ad":"Mağaza Müdüründen Bölge Liderliğine","tip":"kariyer_sicramasi","hedef_unvan":"BM-01","aciklama":"Çoklu ekip yönetimi, gelişim koçluğu ve ileri deneyim tasarımı ile bölge sorumluluğuna geç."}
+  ]
+}

@@ -1,0 +1,20 @@
+{
+  "_ornek": true,
+  "kayitlar": [
+    {"oturum_id":"OTR-001","egitim_id":"EGT-002","tarih":"2026-12-18","lokasyon":"İstanbul Eğitim Merkezi","kontenjan":16,"kalan":6},
+    {"oturum_id":"OTR-002","egitim_id":"EGT-002","tarih":"2027-03-10","lokasyon":"Ankara Bölge Salonu","kontenjan":14,"kalan":2},
+    {"oturum_id":"OTR-003","egitim_id":"EGT-004","tarih":"2027-03-14","lokasyon":"İstanbul Eğitim Merkezi","kontenjan":12,"kalan":1},
+    {"oturum_id":"OTR-004","egitim_id":"EGT-006","tarih":"2027-03-22","lokasyon":"İstinye Mağaza","kontenjan":8,"kalan":0},
+    {"oturum_id":"OTR-005","egitim_id":"EGT-009","tarih":"2027-06-05","lokasyon":"İstanbul Eğitim Merkezi","kontenjan":14,"kalan":9},
+    {"oturum_id":"OTR-006","egitim_id":"EGT-010","tarih":"2026-12-20","lokasyon":"Zorlu Mağaza","kontenjan":10,"kalan":4},
+    {"oturum_id":"OTR-007","egitim_id":"EGT-011","tarih":"2027-04-08","lokasyon":"İstanbul Stüdyo","kontenjan":12,"kalan":5},
+    {"oturum_id":"OTR-008","egitim_id":"EGT-015","tarih":"2027-06-12","lokasyon":"İzmir Bölge Ofisi","kontenjan":15,"kalan":8},
+    {"oturum_id":"OTR-009","egitim_id":"EGT-017","tarih":"2027-06-18","lokasyon":"İstanbul Eğitim Merkezi","kontenjan":12,"kalan":2},
+    {"oturum_id":"OTR-010","egitim_id":"EGT-019","tarih":"2027-04-16","lokasyon":"İstanbul Eğitim Merkezi","kontenjan":16,"kalan":7},
+    {"oturum_id":"OTR-011","egitim_id":"EGT-019","tarih":"2027-05-04","lokasyon":"Online Canlı Sınıf","kontenjan":20,"kalan":12},
+    {"oturum_id":"OTR-012","egitim_id":"EGT-020","tarih":"2027-06-24","lokasyon":"İstanbul Eğitim Merkezi","kontenjan":12,"kalan":5},
+    {"oturum_id":"OTR-013","egitim_id":"EGT-021","tarih":"2027-07-02","lokasyon":"Bursa Bölge Mağaza","kontenjan":10,"kalan":4},
+    {"oturum_id":"OTR-014","egitim_id":"EGT-011","tarih":"2027-05-12","lokasyon":"Ankara Bölge Salonu","kontenjan":12,"kalan":6},
+    {"oturum_id":"OTR-015","egitim_id":"EGT-004","tarih":"2027-04-21","lokasyon":"İzmir Bölge Ofisi","kontenjan":12,"kalan":5}
+  ]
+}

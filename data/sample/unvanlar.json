@@ -1,0 +1,11 @@
+{
+  "_ornek": true,
+  "kayitlar": [
+    {"unvan_kodu":"SD-01","ad":"Satış Danışmanı","tip":"saha","basamak":1,"sonraki_unvan":"MMY-01"},
+    {"unvan_kodu":"GD-01","ad":"Görsel Düzenleme Uzmanı","tip":"saha","basamak":2,"sonraki_unvan":"MMY-01"},
+    {"unvan_kodu":"KU-01","ad":"Kategori Uzmanı","tip":"merkez","basamak":2,"sonraki_unvan":""},
+    {"unvan_kodu":"MMY-01","ad":"Mağaza Müdür Yardımcısı","tip":"saha","basamak":3,"sonraki_unvan":"MM-01"},
+    {"unvan_kodu":"MM-01","ad":"Mağaza Müdürü","tip":"saha","basamak":4,"sonraki_unvan":"BM-01"},
+    {"unvan_kodu":"BM-01","ad":"Bölge Müdürü","tip":"saha","basamak":5,"sonraki_unvan":""}
+  ]
+}
