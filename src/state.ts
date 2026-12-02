@@ -20,6 +20,20 @@ export interface TalepKaydi {
   demoJson: Record<string, unknown>;
 }
 
+export type SinyalOlayi =
+  | 'arama'
+  | 'bulunamadi'
+  | 'favori'
+  | 'tanitim_izlendi'
+  | 'kapsul_acildi';
+
+export interface AnonimSinyal {
+  olay: SinyalOlayi;
+  zaman: string;
+  unvan_kodu: string;
+  deger: string;
+}
+
 export interface KullaniciDurumu {
   unvanKodu: string;
   hedefUnvan: string;
@@ -30,6 +44,7 @@ export interface KullaniciDurumu {
   kiyasla: string[];
   tamamlananlar: string[];
   talepler: TalepKaydi[];
+  sinyaller: AnonimSinyal[];
 }
 
 const DEPO_ANAHTARI = 'akademi_lookbook_durum_v2';
@@ -46,6 +61,7 @@ export function varsayilanDurum(): KullaniciDurumu {
     kiyasla: [],
     tamamlananlar: [],
     talepler: [],
+    sinyaller: [],
   };
 }
 

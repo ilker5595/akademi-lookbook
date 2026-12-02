@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { UstCubuk } from './components/UstCubuk.tsx';
 import { indeksleKatalog } from './data/validate.ts';
 import { git, rotaAyristir, type Rota } from './router.ts';
@@ -15,6 +15,7 @@ import {
   durumKaydet,
   durumYukle,
   type KullaniciDurumu,
+  type SinyalOlayi,
   type TalepKaydi,
 } from './state.ts';
 import { temaUygula } from './tema.ts';
@@ -55,13 +56,34 @@ export default function App() {
     return () => window.removeEventListener('hashchange', onHash);
   }, []);
 
-  function guncelle(fn: (onceki: KullaniciDurumu) => KullaniciDurumu) {
-    setDurum((onceki) => {
-      const yeni = fn(onceki);
-      durumKaydet(yeni);
-      return yeni;
-    });
-  }
+  const guncelle = useCallback(
+    (fn: (onceki: KullaniciDurumu) => KullaniciDurumu) => {
+      setDurum((onceki) => {
+        const yeni = fn(onceki);
+        durumKaydet(yeni);
+        return yeni;
+      });
+    },
+    []
+  );
+
+  const sinyalKaydet = useCallback(
+    (olay: SinyalOlayi, deger: string) => {
+      guncelle((d) => ({
+        ...d,
+        sinyaller: [
+          {
+            olay,
+            zaman: new Date().toISOString(),
+            unvan_kodu: d.unvanKodu,
+            deger,
+          },
+          ...d.sinyaller.slice(0, 199),
+        ],
+      }));
+    },
+    [guncelle]
+  );
 
   function unvanSec(unvanKodu: string) {
     const sonraki = katalog?.unvanByKod.get(unvanKodu)?.sonraki_unvan ?? '';
@@ -209,6 +231,7 @@ export default function App() {
             hamHash={rota.hamHash}
             onSepetToggle={sepetToggle}
             onKiyaslaToggle={kiyaslaToggle}
+            onSinyalKaydet={sinyalKaydet}
           />
         )}
 

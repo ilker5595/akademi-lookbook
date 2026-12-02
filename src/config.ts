@@ -34,8 +34,14 @@ export const MARKA = {
 /** Vitrinde öne çıkarılan aktif eğitim dönemi */
 export const SEZON_ADI = '2027 İlkbahar';
 
-/** Anlamsal arama benzerlik eşiği (altında kalırsa "bulunamadı" sayılır) */
-export const ARAMA_ESIGI = 0.80;
+/**
+ * Anlamsal arama benzerlik eşiği (altında kalırsa "Aradığını bulamadık" döner).
+ * Kalibrasyon (Xenova/multilingual-e5-small, q8):
+ * - Katalog içi örnek sorgular en iyi skor: 0.850 – 0.895
+ * - Katalog dışı örnek sorgular ("stok sayımı", "forklift ehliyeti"): 0.808 – 0.826
+ * Bu nedenle 0.84 değeri yanlış pozitifleri keserken doğru eşleşmeleri korur.
+ */
+export const ARAMA_ESIGI = 0.84;
 
 /** Açıkken anlamsal arama modeli dış ağ yerine public/models/ altından yüklenir */
 export const MODEL_YEREL = false;

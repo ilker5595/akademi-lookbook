@@ -1,5 +1,5 @@
-import { useState, type FormEvent } from 'react';
-import { SEZON_ADI } from '../config.ts';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
+import { ARAMA_ESIGI, SEZON_ADI } from '../config.ts';
 import { EgitimKarti, sureBicimle } from '../components/EgitimKarti.tsx';
 import {
   aciklariHesapla,
@@ -7,9 +7,12 @@ import {
   egitimDegerlendir,
   kelimeAra,
   nedenCumlesi,
+  vektorleSirala,
   vitrinKapsulleri,
+  type AramaSonucu,
 } from '../engine/index.ts';
-import type { KullaniciDurumu } from '../state.ts';
+import { anlamsalIstemci, type AramaMotorDurumu } from '../engine/aramaIstemci.ts';
+import type { KullaniciDurumu, SinyalOlayi } from '../state.ts';
 import type { Kapsul, Katalog } from '../types.ts';
 
 const KAPSUL_TIP_ETIKET: Record<Kapsul['tip'], string> = {
@@ -24,6 +27,7 @@ interface Props {
   hamHash: string;
   onSepetToggle: (id: string) => void;
   onKiyaslaToggle: (id: string) => void;
+  onSinyalKaydet: (olay: SinyalOlayi, deger: string) => void;
 }
 
 export function Vitrin({
@@ -32,9 +36,53 @@ export function Vitrin({
   hamHash,
   onSepetToggle,
   onKiyaslaToggle,
+  onSinyalKaydet,
 }: Props) {
   const [sorguGirdisi, setSorguGirdisi] = useState('');
   const [aktifSorgu, setAktifSorgu] = useState('');
+  const [motorDurumu, setMotorDurumu] = useState<AramaMotorDurumu>(() =>
+    anlamsalIstemci.durumAl()
+  );
+  const [anlamsalSonuc, setAnlamsalSonuc] = useState<{
+    sorgu: string;
+    bulundu: boolean;
+    sonuclar: AramaSonucu[];
+  } | null>(null);
+  const sonBulunamadiRef = useRef('');
+
+  useEffect(() => {
+    anlamsalIstemci.baslat();
+    return anlamsalIstemci.aboneOl(setMotorDurumu);
+  }, []);
+
+  // Model hazır olunca veya sorgu değişince sessizce anlamsal sıralamaya geç
+  useEffect(() => {
+    if (!aktifSorgu) {
+      setAnlamsalSonuc(null);
+      return;
+    }
+    if (motorDurumu !== 'hazir') return;
+    const gommeler = anlamsalIstemci.gommelerAl();
+    if (!gommeler) return;
+
+    let iptal = false;
+    anlamsalIstemci.sorguVektoruAl(aktifSorgu).then((vektor) => {
+      if (iptal || !vektor) return;
+      const res = vektorleSirala(katalog, gommeler, vektor, ARAMA_ESIGI);
+      setAnlamsalSonuc({
+        sorgu: aktifSorgu,
+        bulundu: res.bulundu,
+        sonuclar: res.sonuclar,
+      });
+      if (!res.bulundu && sonBulunamadiRef.current !== `sem:${aktifSorgu}`) {
+        sonBulunamadiRef.current = `sem:${aktifSorgu}`;
+        onSinyalKaydet('bulunamadi', aktifSorgu);
+      }
+    });
+    return () => {
+      iptal = true;
+    };
+  }, [aktifSorgu, motorDurumu, katalog, onSinyalKaydet]);
 
   const unvan = katalog.unvanByKod.get(durum.unvanKodu);
   const hedefUnvan = durum.hedefUnvan
@@ -51,7 +99,14 @@ export function Vitrin({
     tamamlananlar: durum.tamamlananlar,
   });
 
-  const aramaSonuclari = aktifSorgu ? kelimeAra(katalog, aktifSorgu) : [];
+  const anlamsalAktif = anlamsalSonuc && anlamsalSonuc.sorgu === aktifSorgu;
+  const kelimeSonuclari = aktifSorgu ? kelimeAra(katalog, aktifSorgu) : [];
+  const gosterilenSonuclar = anlamsalAktif
+    ? anlamsalSonuc.sonuclar
+    : kelimeSonuclari;
+  const aramaBulundu = anlamsalAktif
+    ? anlamsalSonuc.bulundu
+    : kelimeSonuclari.length > 0;
 
   const yeniGelenler = katalog.egitimler
     .filter((e) => e.durum === 'yayinda' && e.sezon === SEZON_ADI)
@@ -59,7 +114,17 @@ export function Vitrin({
 
   function aramaGonder(ev: FormEvent) {
     ev.preventDefault();
-    setAktifSorgu(sorguGirdisi.trim());
+    const temiz = sorguGirdisi.trim();
+    setAktifSorgu(temiz);
+    if (!temiz) return;
+    onSinyalKaydet('arama', temiz);
+    if (motorDurumu !== 'hazir') {
+      const hizli = kelimeAra(katalog, temiz);
+      if (hizli.length === 0 && sonBulunamadiRef.current !== `kw:${temiz}`) {
+        sonBulunamadiRef.current = `kw:${temiz}`;
+        onSinyalKaydet('bulunamadi', temiz);
+      }
+    }
   }
 
   return (
@@ -118,18 +183,25 @@ export function Vitrin({
             type="search"
             value={sorguGirdisi}
             onChange={(e) => setSorguGirdisi(e.target.value)}
-            placeholder="Ne geliştirmek istiyorsun? (örn: kumaşları ayırt etmek)"
+            placeholder="Ne geliştirmek istiyorsun? (örn: sinirli müşteriyle nasıl konuşurum)"
             aria-label="Eğitim ara"
           />
           <button type="submit" className="dugme dugme-kucuk">
             Ara
           </button>
         </form>
+        <p className="kucuk soluk" style={{ margin: '6px 0 0 12px' }}>
+          {motorDurumu === 'hazir'
+            ? 'Anlamsal arama hazır (sorgu tarayıcından dışarı çıkmaz).'
+            : motorDurumu === 'yukleniyor'
+              ? 'Anlamsal arama arka planda hazırlanıyor; şimdilik kelime araması aktif.'
+              : 'Türkçe kelime araması aktif.'}
+        </p>
       </section>
 
       {aktifSorgu && (
         <section
-          className={`serit ust-bosluk-2 ${aramaSonuclari.length === 0 ? 'serit-uyari' : ''}`}
+          className={`serit ust-bosluk-2 ${!aramaBulundu ? 'serit-uyari' : ''}`}
           aria-live="polite"
         >
           <div
@@ -142,10 +214,13 @@ export function Vitrin({
             }}
           >
             <div>
-              <div className="ust-etiket">Arama · &ldquo;{aktifSorgu}&rdquo;</div>
+              <div className="ust-etiket">
+                {anlamsalAktif ? 'Anlamsal Arama' : 'Kelime Araması'} · &ldquo;
+                {aktifSorgu}&rdquo;
+              </div>
               <h2 className="alt-baslik">
-                {aramaSonuclari.length > 0
-                  ? `${aramaSonuclari.length} eğitim bulundu`
+                {aramaBulundu
+                  ? `${gosterilenSonuclar.length} eğitim bulundu`
                   : 'Aradığını bulamadık'}
               </h2>
             </div>
@@ -155,20 +230,25 @@ export function Vitrin({
               onClick={() => {
                 setAktifSorgu('');
                 setSorguGirdisi('');
+                setAnlamsalSonuc(null);
               }}
             >
               Temizle
             </button>
           </div>
 
-          {aramaSonuclari.length === 0 ? (
+          {!aramaBulundu ? (
             <p className="kucuk ust-bosluk-1" style={{ margin: '8px 0 0' }}>
-              Katalogda bu aramaya karşılık gelen bir eğitim yok. Farklı bir kelime
-              deneyebilir veya <a href="#/koleksiyon" style={{ textDecoration: 'underline' }}>tüm koleksiyona</a> göz atabilirsin.
+              Katalogda bu aramaya karşılık gelen bir eğitim yok; bu arayış anonim
+              ihtiyaç sinyali olarak kaydedildi.{' '}
+              <a href="#/koleksiyon" style={{ textDecoration: 'underline' }}>
+                Tüm koleksiyona
+              </a>{' '}
+              göz atabilirsin.
             </p>
           ) : (
             <div className="izgara-3 ust-bosluk-2">
-              {aramaSonuclari.slice(0, 6).map(({ egitim }) => {
+              {gosterilenSonuclar.slice(0, 6).map(({ egitim }) => {
                 const deg = egitimDegerlendir(
                   katalog,
                   egitim.egitim_id,

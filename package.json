@@ -7,11 +7,14 @@
     "veri": "tsx scripts/veri-hazirla.ts",
     "dogrula": "tsx scripts/veri-hazirla.ts --sadece-dogrula",
     "csv-aktar": "tsx scripts/csv-ice-aktar.ts",
+    "gomme": "tsx scripts/build-embeddings.ts",
+    "model-indir": "tsx scripts/model-indir.ts",
     "dev": "npm run veri && vite",
-    "build": "npm run veri && tsc -b && vite build",
+    "build": "npm run veri && npm run gomme && tsc -b && vite build",
     "test": "vitest run"
   },
   "dependencies": {
+    "@huggingface/transformers": "^4.3.2",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
     "zod": "^3.24.2"
