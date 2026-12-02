@@ -71,6 +71,31 @@ export function UstCubuk({ ornek, rota, durum }: Props) {
           </a>
         </nav>
       </div>
+      <div className="alt-serit yazdirma-gizli">
+        <div className="alt-serit-ic">
+          <span className="kucuk soluk">Demo ve Çıktı Görünümleri:</span>
+          <div className="alt-serit-baglar">
+            <a
+              href="#/yonetici"
+              aria-current={rota.sayfa === 'yonetici' ? 'page' : undefined}
+            >
+              Yönetici (Demo)
+            </a>
+            <a
+              href="#/akademi"
+              aria-current={rota.sayfa === 'akademi' ? 'page' : undefined}
+            >
+              Akademi Paneli (Demo)
+            </a>
+            <a
+              href="#/basili"
+              aria-current={rota.sayfa === 'basili' ? 'page' : undefined}
+            >
+              Basılı Lookbook (A4 + QR)
+            </a>
+          </div>
+        </div>
+      </div>
     </header>
   );
 }

@@ -19,6 +19,7 @@ interface Props {
   onSepetToggle: (id: string) => void;
   onKiyaslaToggle: (id: string) => void;
   onFavoriToggle: (id: string) => void;
+  onTanitimIzle: (id: string) => void;
 }
 
 export function EgitimDetay({
@@ -28,6 +29,7 @@ export function EgitimDetay({
   onSepetToggle,
   onKiyaslaToggle,
   onFavoriToggle,
+  onTanitimIzle,
 }: Props) {
   const egitim = katalog.egitimById.get(egitimId);
   if (!egitim) {
@@ -223,6 +225,7 @@ export function EgitimDetay({
                   target="_blank"
                   rel="noreferrer"
                   className="dugme dugme-vurgu dugme-kucuk"
+                  onClick={() => onTanitimIzle(egitimId)}
                 >
                   Tanıtımı yeni sekmede aç ↗
                 </a>

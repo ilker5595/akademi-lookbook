@@ -592,3 +592,124 @@ tr:last-child td {
 .ust-bosluk-1 { margin-top: 8px; }
 .ust-bosluk-2 { margin-top: 16px; }
 .ust-bosluk-3 { margin-top: 24px; }
+
+/* Alt demo/çıktı şeridi */
+.alt-serit {
+  border-top: 1px solid var(--renk-cizgi);
+  background: var(--renk-yuzey);
+}
+
+.alt-serit-ic {
+  max-width: var(--maks-genislik);
+  margin: 0 auto;
+  padding: 6px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.alt-serit-baglar {
+  display: flex;
+  gap: 14px;
+  flex-wrap: wrap;
+  font-size: 12px;
+}
+
+.alt-serit-baglar a[aria-current="page"] {
+  font-weight: 700;
+  color: var(--renk-vurgu);
+  text-decoration: underline;
+}
+
+/* Isı haritası hücreleri */
+.isi-hucre {
+  text-align: center;
+  font-weight: 600;
+}
+.isi-ok { background: var(--renk-ok-zemin); color: var(--renk-ok-metin); }
+.isi-orta { background: var(--renk-uyari-zemin); color: var(--renk-uyari-metin); }
+.isi-yuksek { background: #fae7e4; color: #8b2b1d; }
+.isi-yok { color: var(--renk-ikincil-metin); }
+
+/* Basılı A4 Lookbook */
+.basili-kapak {
+  border: 1px solid var(--renk-cizgi);
+  border-radius: var(--yaricap);
+  padding: 40px 32px;
+  background: var(--renk-yuzey);
+  margin-bottom: 24px;
+}
+
+.basili-sayfa {
+  border: 1px solid var(--renk-cizgi);
+  border-radius: var(--yaricap);
+  padding: 28px;
+  background: var(--renk-zemin);
+  margin-bottom: 24px;
+}
+
+.basili-kart-liste {
+  display: grid;
+  gap: 14px;
+}
+
+.basili-kart {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 14px 16px;
+  border: 1px solid var(--renk-cizgi);
+  border-radius: var(--yaricap-kucuk);
+  break-inside: avoid;
+}
+
+.basili-qr-kutu {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+}
+
+@media print {
+  @page {
+    size: A4 portrait;
+    margin: 14mm;
+  }
+
+  .ust-cubuk,
+  .yazdirma-gizli {
+    display: none !important;
+  }
+
+  .sayfa {
+    max-width: none;
+    padding: 0;
+  }
+
+  .basili-kapak {
+    min-height: 240mm;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    border: none;
+    break-after: page;
+    page-break-after: always;
+  }
+
+  .basili-sayfa {
+    border: none;
+    padding: 0;
+    margin: 0;
+    break-after: page;
+    page-break-after: always;
+  }
+
+  .basili-sayfa:last-child {
+    break-after: auto;
+    page-break-after: auto;
+  }
+}

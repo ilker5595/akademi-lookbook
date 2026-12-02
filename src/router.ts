@@ -6,7 +6,10 @@ export type Rota =
   | { sayfa: 'kiyasla'; hamHash: string }
   | { sayfa: 'koleksiyon' }
   | { sayfa: 'sepet' }
-  | { sayfa: 'gardirop' };
+  | { sayfa: 'gardirop' }
+  | { sayfa: 'yonetici' }
+  | { sayfa: 'akademi' }
+  | { sayfa: 'basili' };
 
 export function rotaAyristir(hash: string): Rota {
   const temiz = (hash || '').replace(/^#/, '');
@@ -27,6 +30,9 @@ export function rotaAyristir(hash: string): Rota {
   if (ilk === 'koleksiyon') return { sayfa: 'koleksiyon' };
   if (ilk === 'sepet') return { sayfa: 'sepet' };
   if (ilk === 'gardirop') return { sayfa: 'gardirop' };
+  if (ilk === 'yonetici') return { sayfa: 'yonetici' };
+  if (ilk === 'akademi') return { sayfa: 'akademi' };
+  if (ilk === 'basili') return { sayfa: 'basili' };
 
   return { sayfa: 'vitrin', hamHash: hash };
 }

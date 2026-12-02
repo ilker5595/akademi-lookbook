@@ -1,7 +1,10 @@
 import { useCallback, useEffect, useState } from 'react';
 import { UstCubuk } from './components/UstCubuk.tsx';
 import { indeksleKatalog } from './data/validate.ts';
+import { sinyalGonderici } from './engine/sinyalGonderici.ts';
 import { git, rotaAyristir, type Rota } from './router.ts';
+import { AkademiDemo } from './screens/AkademiDemo.tsx';
+import { BasiliLookbook } from './screens/BasiliLookbook.tsx';
 import { EgitimDetay } from './screens/EgitimDetay.tsx';
 import { Gardirop } from './screens/Gardirop.tsx';
 import { KapsulDetay } from './screens/KapsulDetay.tsx';
@@ -10,6 +13,7 @@ import { Koleksiyon } from './screens/Koleksiyon.tsx';
 import { Sepet } from './screens/Sepet.tsx';
 import { StilTesti } from './screens/StilTesti.tsx';
 import { Vitrin } from './screens/Vitrin.tsx';
+import { YoneticiDemo } from './screens/YoneticiDemo.tsx';
 import {
   TALEP_ASAMALARI,
   durumKaydet,
@@ -69,21 +73,26 @@ export default function App() {
 
   const sinyalKaydet = useCallback(
     (olay: SinyalOlayi, deger: string) => {
+      const kayit = {
+        olay,
+        zaman: new Date().toISOString(),
+        unvan_kodu: durum.unvanKodu,
+        deger,
+      };
+      sinyalGonderici.ekle(kayit);
       guncelle((d) => ({
         ...d,
-        sinyaller: [
-          {
-            olay,
-            zaman: new Date().toISOString(),
-            unvan_kodu: d.unvanKodu,
-            deger,
-          },
-          ...d.sinyaller.slice(0, 199),
-        ],
+        sinyaller: [kayit, ...d.sinyaller.slice(0, 199)],
       }));
     },
-    [guncelle]
+    [durum.unvanKodu, guncelle]
   );
+
+  useEffect(() => {
+    if (rota.sayfa === 'kapsul') {
+      sinyalKaydet('kapsul_acildi', rota.id);
+    }
+  }, [rota, sinyalKaydet]);
 
   function unvanSec(unvanKodu: string) {
     const sonraki = katalog?.unvanByKod.get(unvanKodu)?.sonraki_unvan ?? '';
@@ -124,12 +133,14 @@ export default function App() {
   }
 
   function favoriToggle(id: string) {
+    const eklenecek = !durum.favoriler.includes(id);
     guncelle((d) => ({
       ...d,
-      favoriler: d.favoriler.includes(id)
-        ? d.favoriler.filter((x) => x !== id)
-        : [...d.favoriler, id],
+      favoriler: eklenecek
+        ? [...d.favoriler, id]
+        : d.favoriler.filter((x) => x !== id),
     }));
+    if (eklenecek) sinyalKaydet('favori', id);
   }
 
   function kiyaslaToggle(id: string) {
@@ -254,6 +265,7 @@ export default function App() {
             onSepetToggle={sepetToggle}
             onKiyaslaToggle={kiyaslaToggle}
             onFavoriToggle={favoriToggle}
+            onTanitimIzle={(id) => sinyalKaydet('tanitim_izlendi', id)}
           />
         )}
 
@@ -294,6 +306,14 @@ export default function App() {
             onKiyaslaToggle={kiyaslaToggle}
           />
         )}
+
+        {rota.sayfa === 'yonetici' && <YoneticiDemo katalog={katalog} />}
+
+        {rota.sayfa === 'akademi' && (
+          <AkademiDemo katalog={katalog} durum={durum} />
+        )}
+
+        {rota.sayfa === 'basili' && <BasiliLookbook katalog={katalog} />}
       </main>
     </>
   );
