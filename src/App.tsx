@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { MARKA } from './config.ts';
 import type { ExcelKatalogCiktisi } from './data/excelOku.ts';
+import { AcikEgitimlerEkrani } from './portal/AcikEgitimlerEkrani.tsx';
 import { AdminPaneli } from './portal/AdminPaneli.tsx';
 import { KatalogEkrani } from './portal/KatalogEkrani.tsx';
 import { YoneticiOnayEkrani } from './portal/YoneticiOnayEkrani.tsx';
@@ -15,6 +16,7 @@ import {
 
 type Rota =
   | { sayfa: 'katalog' }
+  | { sayfa: 'acik-egitimler' }
   | { sayfa: 'yonetici' }
   | { sayfa: 'admin' }
   | { sayfa: 'onay'; talepId: string };
@@ -26,6 +28,7 @@ interface BeforeInstallPromptEvent extends Event {
 
 function rotaOku(hash: string): Rota {
   const temiz = (hash || '').replace(/^#\/?/, '').split('?')[0];
+  if (temiz === 'acik-egitimler') return { sayfa: 'acik-egitimler' };
   if (temiz === 'yonetici') return { sayfa: 'yonetici' };
   if (temiz === 'admin' || temiz === 'akademi' || temiz === 'excel') {
     return { sayfa: 'admin' };
@@ -206,6 +209,13 @@ export default function App() {
               </button>
               <button
                 type="button"
+                className={`arsha-nav-btn ${rota.sayfa === 'acik-egitimler' ? 'active' : ''}`}
+                onClick={() => git('#/acik-egitimler')}
+              >
+                Açık Eğitimler
+              </button>
+              <button
+                type="button"
                 className={`arsha-nav-btn ${rota.sayfa === 'yonetici' ? 'active' : ''}`}
                 onClick={() => git('#/yonetici')}
               >
@@ -258,6 +268,8 @@ export default function App() {
             onOnayEkraninaGit={(id) => git(`#/onay/${id}`)}
           />
         )}
+
+        {rota.sayfa === 'acik-egitimler' && <AcikEgitimlerEkrani />}
 
         {katalog && rota.sayfa === 'yonetici' && (
           <YoneticiTalepEkrani

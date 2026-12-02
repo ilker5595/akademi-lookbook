@@ -42,3 +42,6 @@ export const KARAR_WEBHOOK_URL = '';
 
 /** Anonim sinyallerin gönderileceği webhook adresi */
 export const SINYAL_WEBHOOK_URL = '';
+
+/** Aydınlı Grup Açık Eğitimler / Etkinlik Portalı adresi */
+export const ACIK_EGITIMLER_URL = 'https://apps.aydinli.com.tr/event/index.php';

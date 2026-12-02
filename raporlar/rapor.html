@@ -1,0 +1,1107 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8" />
+<title>Aydınlı Akademi 2027 — Stratejik Eğitim Kataloğu, Yetkinlik Matrisi ve ROI Raporu</title>
+<style>
+  @page {
+    size: A4 portrait;
+    margin: 9mm 11mm 10mm 11mm;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    color: #1e293b;
+    font-size: 8.6pt;
+    line-height: 1.36;
+    background: #ffffff;
+  }
+  .page-break { page-break-after: always; }
+  .avoid-break { page-break-inside: avoid; }
+
+  /* Header Banner */
+  .hero {
+    background: linear-gradient(135deg, #223557 0%, #37517e 70%, #2d6a9f 100%);
+    color: #ffffff;
+    padding: 13px 18px;
+    border-radius: 10px;
+    border-left: 6px solid #47b2e4;
+    margin-bottom: 10px;
+  }
+  .hero-kicker {
+    font-size: 7.5pt;
+    letter-spacing: 1.2px;
+    text-transform: uppercase;
+    color: #93daf8;
+    font-weight: 700;
+    margin-bottom: 3px;
+  }
+  .hero h1 {
+    margin: 0 0 4px 0;
+    font-size: 16pt;
+    line-height: 1.18;
+    font-weight: 800;
+  }
+  .hero p {
+    margin: 0;
+    font-size: 8.4pt;
+    color: #e2e8f0;
+  }
+
+  /* KPI Strip */
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+  .kpi-card {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-top: 3px solid #47b2e4;
+    border-radius: 8px;
+    padding: 8px 10px;
+  }
+  .kpi-val {
+    font-size: 14.5pt;
+    font-weight: 800;
+    color: #37517e;
+    line-height: 1.12;
+  }
+  .kpi-lbl {
+    font-size: 7.3pt;
+    color: #475569;
+    margin-top: 2px;
+    font-weight: 600;
+  }
+
+  /* Section Titles */
+  h2 {
+    font-size: 10.8pt;
+    color: #37517e;
+    border-bottom: 2px solid #47b2e4;
+    padding-bottom: 3px;
+    margin: 10px 0 6px 0;
+    font-weight: 800;
+  }
+  h3 {
+    font-size: 10pt;
+    color: #223557;
+    margin: 10px 0 5px 0;
+    font-weight: 700;
+  }
+
+  /* Competency Grid */
+  .comp-grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 7px;
+    margin-bottom: 12px;
+  }
+  .comp-card {
+    background: #f1f5f9;
+    border: 1px solid #cbd5e1;
+    border-radius: 7px;
+    padding: 8px;
+  }
+  .comp-code {
+    font-size: 7.2pt;
+    font-weight: 800;
+    color: #0284c7;
+    letter-spacing: 0.5px;
+  }
+  .comp-name {
+    font-size: 8.2pt;
+    font-weight: 800;
+    color: #1e293b;
+    margin: 2px 0 4px 0;
+  }
+  .comp-desc {
+    font-size: 7.3pt;
+    color: #475569;
+    line-height: 1.3;
+  }
+
+  /* Tables */
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-bottom: 12px;
+    font-size: 8pt;
+  }
+  th {
+    background: #37517e;
+    color: #ffffff;
+    text-align: left;
+    padding: 6px 7px;
+    font-weight: 700;
+    font-size: 7.8pt;
+  }
+  td {
+    border-bottom: 1px solid #e2e8f0;
+    padding: 5.5px 7px;
+    vertical-align: top;
+  }
+  tr:nth-child(even) td { background: #f8fafc; }
+
+  .badge {
+    display: inline-block;
+    padding: 1.5px 6px;
+    border-radius: 999px;
+    font-size: 7pt;
+    font-weight: 700;
+    background: #e0f2fe;
+    color: #0369a1;
+  }
+  .badge-green {
+    background: #dcfce7;
+    color: #166534;
+  }
+  .badge-navy {
+    background: #e2e8f0;
+    color: #1e3a5f;
+  }
+
+  /* Callout Box */
+  .callout {
+    background: #f0f9ff;
+    border: 1px solid #bae6fd;
+    border-left: 4px solid #0284c7;
+    border-radius: 7px;
+    padding: 10px 12px;
+    margin: 10px 0;
+  }
+  .callout-title {
+    font-weight: 800;
+    color: #0369a1;
+    margin-bottom: 3px;
+    font-size: 8.8pt;
+  }
+
+  /* Innovative Course Cards */
+  .ino-card {
+    border: 1px solid #cbd5e1;
+    border-left: 4px solid #37517e;
+    border-radius: 7px;
+    padding: 8px 10px;
+    margin-bottom: 8px;
+    background: #ffffff;
+    page-break-inside: avoid;
+  }
+  .ino-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 8px;
+    margin-bottom: 4px;
+  }
+  .ino-title {
+    font-size: 9.2pt;
+    font-weight: 800;
+    color: #223557;
+  }
+  .ino-meta {
+    font-size: 7.5pt;
+    color: #64748b;
+    margin-bottom: 5px;
+  }
+  .ino-cols {
+    display: grid;
+    grid-template-columns: 1.15fr 1fr;
+    gap: 10px;
+    font-size: 7.8pt;
+  }
+  .bar-row {
+    display: flex;
+    gap: 4px;
+    flex-wrap: wrap;
+    margin-top: 4px;
+  }
+  .pill-y {
+    font-size: 7pt;
+    font-weight: 700;
+    padding: 1px 5px;
+    border-radius: 4px;
+    background: #f1f5f9;
+    border: 1px solid #cbd5e1;
+    color: #334155;
+  }
+  .pill-y.strong {
+    background: #37517e;
+    color: #ffffff;
+    border-color: #37517e;
+  }
+  .footer-note {
+    font-size: 7.4pt;
+    color: #64748b;
+    border-top: 1px solid #e2e8f0;
+    padding-top: 6px;
+    margin-top: 10px;
+    display: flex;
+    justify-content: space-between;
+  }
+</style>
+</head>
+<body>
+
+<!-- ==================== SAYFA 1: TEK SAYFALIK YÖNETİCİ ÖZETİ ==================== -->
+<div class="page-break">
+  <div class="hero">
+    <div class="hero-kicker">AYDINLI GRUP • PİERRE CARDİN • CACHAREL • U.S. POLO ASSN.</div>
+    <h1>Aydınlı Akademi 2027 — Tek Sayfalık Stratejik Yönetici Özeti</h1>
+    <p>Yetkinlik Bazlı Kurumsal Eğitim Kataloğu, Global Hazır Giyim Perakendesi İnovasyon Haritası, Enocta Eşleşmesi ve Kanıta Dayalı ROI Raporu</p>
+  </div>
+
+  <div class="kpi-grid">
+    <div class="kpi-card">
+      <div class="kpi-val">62</div>
+      <div class="kpi-lbl">Mevcut İç Eğitim (5 Yetkinlikle % Eşleştirildi)</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-val">20</div>
+      <div class="kpi-lbl">Yeni Global İnovatif Program + 20 PPTX Fragman</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-val">748</div>
+      <div class="kpi-lbl">Enocta Paketi (Direkt Deep-Link & Yetkinlik Skoru)</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-val">+%18,2</div>
+      <div class="kpi-lbl">Ortalama Bileşik Verim Artışı (ATD 4,53x ROI)</div>
+    </div>
+  </div>
+
+  <h2>1. Aydınlı Grup 5 Temel Yetkinlik Mimarisi</h2>
+  <div class="comp-grid">
+    <div class="comp-card">
+      <div class="comp-code">YET-01</div>
+      <div class="comp-name">Müşteriyle Başlarız</div>
+      <div class="comp-desc">Müşteriyi anlar, deneyim sorunlarını fark eder, değer yaratan çözümler üretir ve memnuniyeti takip eder.</div>
+    </div>
+    <div class="comp-card">
+      <div class="comp-code">YET-02</div>
+      <div class="comp-name">Markalarımıza Sahip Çıkarız</div>
+      <div class="comp-desc">Markalarını benimser, moda/sektör trendlerini izler, kalite ve detaya özen gösterir, tutkuyla temsil eder.</div>
+    </div>
+    <div class="comp-card">
+      <div class="comp-code">YET-03</div>
+      <div class="comp-name">İnsanımızla Büyürüz</div>
+      <div class="comp-desc">İş birliği yapar, farklılıklara değer verir, geri bildirimden yararlanır, hatalardan öğrenir ve birlikte gelişir.</div>
+    </div>
+    <div class="comp-card">
+      <div class="comp-code">YET-04</div>
+      <div class="comp-name">Cesaret ve Sonuç</div>
+      <div class="comp-desc">Veriye dayalı ve zamanında karar alır, ticari sağduyu ile sadeleştirir, hız kazandırır ve sonuç üretir.</div>
+    </div>
+    <div class="comp-card">
+      <div class="comp-code">YET-05</div>
+      <div class="comp-name">Güvenle Hareket</div>
+      <div class="comp-desc">Dürüst, ilkeli, şeffaf ve tutarlı davranır; sözünün arkasında durur, hesap verebilir güven ilişkisi kurar.</div>
+    </div>
+  </div>
+
+  <h2>2. Kanıta Dayalı Matematiksel Kazanç Özeti (Yetkinlik YOKSA vs. VARSA)</h2>
+  <table>
+    <thead>
+      <tr>
+        <th style="width:26%">Yetkinlik / Beceri Alanı</th>
+        <th style="width:11%">Baz (Yoksa)</th>
+        <th style="width:11%">Hedef (Varsa)</th>
+        <th style="width:10%">Net Artış</th>
+        <th style="width:42%">Neden ve Nasıl? (Kurumsal Perakende Mekaniği)</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><b>YET-01 Müşteri & Omnichannel</b></td>
+        <td>100</td><td>118</td><td><span class="badge badge-green">+%18,0</span></td>
+        <td>Dönüşüm +%2 puan ve UPT 1,8→2,05 artışı ciroyu bileşik +%18 büyütür (Gallup Q12).</td>
+      </tr>
+      <tr>
+        <td><b>YET-02 Marka & Premium Satış</b></td>
+        <td>100</td><td>112</td><td><span class="badge badge-green">+%12,0</span></td>
+        <td>Marka hikâyesi indirim baskısını azaltır; brüt kâr marjını +%2-3 puan korur (BoF/McKinsey).</td>
+      </tr>
+      <tr>
+        <td><b>YET-03 Liderlik & Z Kuşağı</b></td>
+        <td>100</td><td>121</td><td><span class="badge badge-green">+%21,0</span></td>
+        <td>İlk 90 gün turnover düşüşü işe alım ve öğrenme kaybını %21+ azaltır (ATD/Gallup).</td>
+      </tr>
+      <tr>
+        <td><b>YET-04 Veri, YZ & Ticari Sağduyu</b></td>
+        <td>100</td><td>126</td><td><span class="badge badge-green">+%26,0</span></td>
+        <td>Üretken YZ raporlamada haftalık 4-6 saat tasarruf, stok bulunurluğunda +%6-10 artış (McKinsey).</td>
+      </tr>
+      <tr>
+        <td><b>YET-05 Siber Hijyen, KVKK & Etik</b></td>
+        <td>100</td><td>114</td><td><span class="badge badge-green">+%14,0</span></td>
+        <td>Phishing, KVKK ve iş hukuku ihlal risk maliyetlerinde %45-70 azalma (IBM/ATD).</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="callout">
+    <div class="callout-title">100 Kişilik Pilot Finansal Simülasyonu (En Muhafazakâr Senaryo)</div>
+    100 kişilik pilot grupta kişi başı <b>4.500 TL</b> yıllık eğitim yatırımı (toplam <b>450.000 TL</b>) karşılığında, küresel +%18 yerine yalnızca <b>%2,5'lik muhafazakâr verim artışı</b> dahi gerçekleştiğinde (kişi başı 1,2M TL yıllık katma değer tabanında) <b>3.000.000 TL brüt değer</b>, <b>2.550.000 TL net kazanç</b> ve <b>%566,7 ROI</b> üretilir.
+  </div>
+
+  <h2>3. 90 Günlük Uygulama Yol Haritası & Dijital Altyapı</h2>
+  <table>
+    <thead>
+      <tr>
+        <th style="width:20%">Faz</th>
+        <th style="width:45%">Aksiyonlar</th>
+        <th style="width:35%">Çıktı & Doğrulama</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><b>Faz 1 (Gün 1-30)</b></td>
+        <td>Master Kataloğun canlı portala alınması, <code>apps.aydinli.com.tr/event</code> Açık Eğitimler sekmesinin yayına alınması, 5 öncelikli inovatif eğitimin fragman onayları.</td>
+        <td>Tek noktadan talep + yönetici onay akışı + canlı açık eğitim takvimi.</td>
+      </tr>
+      <tr>
+        <td><b>Faz 2 (Gün 31-60)</b></td>
+        <td>10 pilot mağaza + merkez grubunda <i>YZ Karar Mühendisliği</i>, <i>Lüks Deneyim</i> ve <i>Psikolojik Güvenlik</i> pilotları + Enocta deep-link atamaları.</td>
+        <td>Kirkpatrick L2 sınavları + 30 günlük davranış ve UPT/CR baz ölçümü.</td>
+      </tr>
+      <tr>
+        <td><b>Faz 3 (Gün 61-90)</b></td>
+        <td>Pilot KPI sonuçlarının (UPT, dönüşüm, turnover, zaman tasarrufu) kontrol grubuyla kıyaslanıp tüm Aydınlı Grup'a ölçeklenmesi.</td>
+        <td>Üst yönetim ROI karnesi ve SAP/Enocta tam API entegrasyonu.</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="footer-note">
+    <span>Aydınlı Akademi Stratejik Katalog Raporu — Sayfa 1 (Tek Sayfalık Yönetici Özeti)</span>
+    <span>Aralık 2026 • Gizli / Kurum İçi</span>
+  </div>
+</div>
+
+<!-- ==================== SAYFA 2-4: 20 GLOBAL İNOVATİF EĞİTİM ÖNERİSİ ==================== -->
+<div class="page-break">
+  <h2>4. Global Hazır Giyim Perakendesi & Yeni Dünya Becerileri — 20 İnovatif Eğitim Önerisi</h2>
+  <p style="margin-top:0;color:#475569;">Her başlık küresel lider kurumların (MIT, Harvard, Bocconi, Wharton, BoF, NRF, Google, IDEO) müfredatlarından esinlenerek Aydınlı Grup'un 5 yetkinliğine birebir uyarlanmış; her biri için ayrı bir <b>5 slaytlık PPTX Eğitim Fragmanı</b> üretilmiş ve Master Excel'de tıklanabilir linkle bağlanmıştır.</p>
+
+  
+      <div class="ino-card">
+        <div class="ino-head">
+          <div class="ino-title">INO-01 — Yapay Zekâ ile Perakende Karar Mühendisliği: Prompt'tan Kârlılığa</div>
+          <span class="badge">6 Saat (2x3s) • Hibrit Atölye + Canlı Prompt Lab</span>
+        </div>
+        <div class="ino-meta"><b>Global Referans:</b> AI in Retail &amp; Generative AI for Business Leaders (MIT Sloan / Coursera &amp; BoF) &nbsp;|&nbsp; <b>Hedef Kitle:</b> Merkez Uzman/Yönetici, Kategori, Planlama, Mağaza Müdürleri</div>
+        <div class="ino-cols">
+          <div>
+            <b>Modül İçerikleri:</b>
+            <div>• Modül 1: Hazır Giyimde Üretken YZ Kullanım Haritası (Trend, Stok, Kampanya)</div><div>• Modül 2: Rol Bazlı Prompt Mühendisliği (Satış Raporu, Müşteri İçgörüsü, E-Posta)</div><div>• Modül 3: Excel + Copilot / YZ ile 10 Dakikada Sezon ve Mağaza Anomali Analizi</div><div>• Modül 4: Yapay Zekâ Etiği, Kurumsal Veri Güvenliği ve Halüsinasyon Kontrolü</div>
+          </div>
+          <div>
+            <div><b>Giderilen Yoksunluk:</b> Manuel raporlamada yüksek zaman kaybı, sezgiye dayalı karar alma, yeni nesil YZ araçlarından çekinme veya verisiz/güvensiz kullanım.</div>
+            <div style="margin-top:3px;"><b>Beklenen Çıktı:</b> Raporlama ve içerik hazırlama süresinde %30-40 hızlanma; her katılımcının kendi işine özel 5 doğrulanmış prompt şablonu üretmesi.</div>
+            <div style="margin-top:3px;"><b>Ölçümleme:</b> Atölye sonu gerçek Aydınlı vaka ödevi + 30 gün sonra haftalık zaman tasarrufu anketi (Kirkpatrick L2-L3).</div>
+          </div>
+        </div>
+        <div class="bar-row">
+          <span class="pill-y ">YET-01 Müşteri: %15</span>
+          <span class="pill-y ">YET-02 Marka: %10</span>
+          <span class="pill-y ">YET-03 İnsan: %15</span>
+          <span class="pill-y strong">YET-04 Cesaret/Sonuç: %45</span>
+          <span class="pill-y ">YET-05 Güven: %15</span>
+        </div>
+      </div>
+      <div class="ino-card">
+        <div class="ino-head">
+          <div class="ino-title">INO-02 — Lüks ve Premium Deneyim Mimarlığı: Pierre Cardin &amp; Cacharel Dokunuşu</div>
+          <span class="badge">6 Saat • Sınıf İçi Deneyim Laboratuvarı</span>
+        </div>
+        <div class="ino-meta"><b>Global Referans:</b> Management of Fashion and Luxury Companies (Bocconi University (Coursera)) &nbsp;|&nbsp; <b>Hedef Kitle:</b> Mağaza Müdürleri, USD, RSD, Marka &amp; Pazarlama Ekipleri</div>
+        <div class="ino-cols">
+          <div>
+            <b>Modül İçerikleri:</b>
+            <div>• Modül 1: Kitlesel Satıştan Premium Marka Deneyimine Geçiş Psikolojisi</div><div>• Modül 2: Marka Mirası Hikâyeleştirme (Pierre Cardin, Cacharel, U.S. Polo Assn.)</div><div>• Modül 3: 5 Duyulu Mağaza Atmosferi ve VIP Müşteri Karşılama Ritüelleri</div><div>• Modül 4: Fiyat İtirazını Marka Değerine Dönüştürme Senaryoları</div>
+          </div>
+          <div>
+            <div><b>Giderilen Yoksunluk:</b> Ürünü yalnızca fiyat/indirim üzerinden satma eğilimi, marka hikâyesini aktaramama, premium müşteri beklentisini okuyamama.</div>
+            <div style="margin-top:3px;"><b>Beklenen Çıktı:</b> Full-price (indirimsiz) satış oranında +%8-12 artış, gizli müşteri marka deneyimi skorunda +10 puan iyileşme.</div>
+            <div style="margin-top:3px;"><b>Ölçümleme:</b> Eğitim öncesi/sonrası 60 günlük mağaza sepet ortalaması (AOV), tam fiyatlı satış oranı ve gizli müşteri skoru (L4).</div>
+          </div>
+        </div>
+        <div class="bar-row">
+          <span class="pill-y strong">YET-01 Müşteri: %35</span>
+          <span class="pill-y strong">YET-02 Marka: %45</span>
+          <span class="pill-y ">YET-03 İnsan: %5</span>
+          <span class="pill-y ">YET-04 Cesaret/Sonuç: %10</span>
+          <span class="pill-y ">YET-05 Güven: %5</span>
+        </div>
+      </div>
+      <div class="ino-card">
+        <div class="ino-head">
+          <div class="ino-title">INO-03 — Omnichannel Müşteri Yolculuğu: Fiziksel Mağazadan Dijitale Kusursuz Köprü</div>
+          <span class="badge">4 Saat • Hibrit Vaka Çalışması</span>
+        </div>
+        <div class="ino-meta"><b>Global Referans:</b> Omnichannel Retail Strategy &amp; Customer Journey (Wharton Online / NRF RISE Up) &nbsp;|&nbsp; <b>Hedef Kitle:</b> Mağaza Yöneticileri, E-Ticaret, CRM, Müşteri Hizmetleri</div>
+        <div class="ino-cols">
+          <div>
+            <b>Modül İçerikleri:</b>
+            <div>• Modül 1: Yeni Nesil Müşteri: Webrooming, Showrooming ve Mobil İlk Temas</div><div>• Modül 2: Mağazada Yok Satmama: Endless Aisle, Click &amp; Collect ve Stok Görünürlüğü</div><div>• Modül 3: Fiziksel ve Dijital Kanallarda Sürtünmesiz İade/Değişim Deneyimi</div><div>• Modül 4: Aydınlı Müşteri Yolculuk Haritası (Acı Noktası Avı Atölyesi)</div>
+          </div>
+          <div>
+            <div><b>Giderilen Yoksunluk:</b> Mağaza ve e-ticaretin birbirini rakip görmesi, stok bulunamadığında müşteriyi kaybetme, kanal geçişlerinde şikâyet artışı.</div>
+            <div style="margin-top:3px;"><b>Beklenen Çıktı:</b> Mağazadan online sipariş yönlendirmede +%20 artış, çok kanallı müşteri NPS skorunda +8 puan yükseliş.</div>
+            <div style="margin-top:3px;"><b>Ölçümleme:</b> Omnichannel sipariş adedi, iade/değişim şikâyet oranı ve NPS takibi (L3-L4).</div>
+          </div>
+        </div>
+        <div class="bar-row">
+          <span class="pill-y strong">YET-01 Müşteri: %50</span>
+          <span class="pill-y ">YET-02 Marka: %15</span>
+          <span class="pill-y ">YET-03 İnsan: %10</span>
+          <span class="pill-y ">YET-04 Cesaret/Sonuç: %20</span>
+          <span class="pill-y ">YET-05 Güven: %5</span>
+        </div>
+      </div>
+      <div class="ino-card">
+        <div class="ino-head">
+          <div class="ino-title">INO-04 — Moda Perakendesinde Veri Hikâyeleştirme: Rakamları Satışa Çevirmek</div>
+          <span class="badge">6 Saat • Uygulamalı Veri Atölyesi</span>
+        </div>
+        <div class="ino-meta"><b>Global Referans:</b> Data Storytelling &amp; Retail Analytics (Harvard Business School Online / McKinsey) &nbsp;|&nbsp; <b>Hedef Kitle:</b> Kategori, Planlama, Bölge Müdürleri, Mağaza Müdürleri, Finans</div>
+        <div class="ino-cols">
+          <div>
+            <b>Modül İçerikleri:</b>
+            <div>• Modül 1: Perakende KPI'larının Anatomisi (Dönüşüm, UPT, ATV, Sell-Through, GMROI)</div><div>• Modül 2: Ham Tablodan Yönetici Kararına: Görselleştirme ve Hikâye Kurgusu</div><div>• Modül 3: Bölge &amp; Mağaza Karşılaştırmalarında Kök Neden Analizi</div><div>• Modül 4: 3 Dakikalık İkna Edici Veri Sunumu Pratiği</div>
+          </div>
+          <div>
+            <div><b>Giderilen Yoksunluk:</b> Raporların sadece sayı yığını olarak sunulması, KPI düşüşlerinin kök nedenini okuyamama, aksiyona dönmeyen toplantılar.</div>
+            <div style="margin-top:3px;"><b>Beklenen Çıktı:</b> Haftalık mağaza/kategori değerlendirme toplantılarında aksiyon karar hızında %25 artış, stok devir hızında iyileşme.</div>
+            <div style="margin-top:3px;"><b>Ölçümleme:</b> Gerçek Aydınlı satış verisiyle hazırlanan 1 sayfalık aksiyon panosu değerlendirmesi + 90 günlük KPI takibi (L2-L4).</div>
+          </div>
+        </div>
+        <div class="bar-row">
+          <span class="pill-y ">YET-01 Müşteri: %15</span>
+          <span class="pill-y ">YET-02 Marka: %10</span>
+          <span class="pill-y ">YET-03 İnsan: %15</span>
+          <span class="pill-y strong">YET-04 Cesaret/Sonuç: %50</span>
+          <span class="pill-y ">YET-05 Güven: %10</span>
+        </div>
+      </div>
+      <div class="ino-card">
+        <div class="ino-head">
+          <div class="ino-title">INO-05 — Kişisel Stil Danışmanlığı ve Kapsül Gardırop Mimarisi</div>
+          <span class="badge">4 Saat • Mağaza / Stüdyo Uygulamalı</span>
+        </div>
+        <div class="ino-meta"><b>Global Referans:</b> Fashion Styling &amp; Clienteling Excellence (Business of Fashion (BoF Education)) &nbsp;|&nbsp; <b>Hedef Kitle:</b> Satış Danışmanları, USD, RSD, Görsel Düzenleme</div>
+        <div class="ino-cols">
+          <div>
+            <b>Modül İçerikleri:</b>
+            <div>• Modül 1: 30 Saniyede Müşteri Stil DNA'sı ve Yaşam Tarzı Analizi</div><div>• Modül 2: Renk Teorisi, Vücut Orantısı ve Kombin Mühendisliği</div><div>• Modül 3: 5 Parçadan 12 Kombin: Kapsül Gardırop ile Doğal İlave Satış (UPT)</div><div>• Modül 4: Kabin İçi Güven Veren Stil Koçluğu Pratiği</div>
+          </div>
+          <div>
+            <div><b>Giderilen Yoksunluk:</b> Sadece beden soran reaktif satış yaklaşımı, kombin önerememe, düşük fiş başı ürün adedi (UPT).</div>
+            <div style="margin-top:3px;"><b>Beklenen Çıktı:</b> Fiş başı ürün adedinde (UPT) +%12-18 artış, kabin dönüşüm oranında gözle görülür yükseliş.</div>
+            <div style="margin-top:3px;"><b>Ölçümleme:</b> Eğitim sonrası 30-60 günlük UPT ve çapraz kategori satış oranı ölçümü (L4).</div>
+          </div>
+        </div>
+        <div class="bar-row">
+          <span class="pill-y strong">YET-01 Müşteri: %45</span>
+          <span class="pill-y strong">YET-02 Marka: %35</span>
+          <span class="pill-y ">YET-03 İnsan: %5</span>
+          <span class="pill-y ">YET-04 Cesaret/Sonuç: %10</span>
+          <span class="pill-y ">YET-05 Güven: %5</span>
+        </div>
+      </div>
+      <div class="ino-card">
+        <div class="ino-head">
+          <div class="ino-title">INO-06 — Psikolojik Güvenlik ve Yüksek Performanslı Ekip Mimarisi</div>
+          <span class="badge">4 Saat • İnteraktif Liderlik Atölyesi</span>
+        </div>
+        <div class="ino-meta"><b>Global Referans:</b> Psychological Safety &amp; High-Performing Teams (Harvard Business Publishing / Google re:Work) &nbsp;|&nbsp; <b>Hedef Kitle:</b> Tüm Yöneticiler, Bölge Müdürleri, Mağaza Müdürleri, Takım Liderleri</div>
+        <div class="ino-cols">
+          <div>
+            <b>Modül İçerikleri:</b>
+            <div>• Modül 1: Hata Saklayan Kültürden Hatalardan Öğrenen Kültüre Geçiş</div><div>• Modül 2: Psikolojik Güvenliğin 4 Aşaması ve Liderin Mikro-Davranışları</div><div>• Modül 3: Zor Konuları Açıkça Konuşma ve Yargısız Dinleme Pratiği</div><div>• Modül 4: Ekip İçi Güven Anlaşması (Team Charter) Oluşturma</div>
+          </div>
+          <div>
+            <div><b>Giderilen Yoksunluk:</b> Toplantılarda sessizlik, sorunların üst yönetime geç iletilmesi, ekip içi savunmacı iletişim ve yüksek personel devir hızı.</div>
+            <div style="margin-top:3px;"><b>Beklenen Çıktı:</b> Çalışan bağlılık anketinde ekip güveni skorunda +12 puan artış, gönüllü işten ayrılma oranında düşüş.</div>
+            <div style="margin-top:3px;"><b>Ölçümleme:</b> Eğitim öncesi/sonrası 90 günlük Nabız (Pulse) Anketi ve 360 derece yönetici geri bildirimi (L3-L4).</div>
+          </div>
+        </div>
+        <div class="bar-row">
+          <span class="pill-y ">YET-01 Müşteri: %5</span>
+          <span class="pill-y ">YET-02 Marka: %5</span>
+          <span class="pill-y strong">YET-03 İnsan: %45</span>
+          <span class="pill-y ">YET-04 Cesaret/Sonuç: %10</span>
+          <span class="pill-y strong">YET-05 Güven: %35</span>
+        </div>
+      </div>
+      <div class="ino-card">
+        <div class="ino-head">
+          <div class="ino-title">INO-07 — Sürdürülebilir Moda, Döngüsel Tekstil ve ESG Okuryazarlığı</div>
+          <span class="badge">4 Saat • Seminer + Vaka Atölyesi</span>
+        </div>
+        <div class="ino-meta"><b>Global Referans:</b> Sustainable Fashion &amp; Circular Economy (Copenhagen Business School / BoF) &nbsp;|&nbsp; <b>Hedef Kitle:</b> Tasarım, Üretim, Satın Alma, Pazarlama, Mağaza Yöneticileri</div>
+        <div class="ino-cols">
+          <div>
+            <b>Modül İçerikleri:</b>
+            <div>• Modül 1: Küresel Hazır Giyimde ESG, Karbon Ayak İzi ve AB Tekstil Regülasyonları</div><div>• Modül 2: Sürdürülebilir Kumaşlar, İzlenebilir Tedarik ve Atık Azaltma</div><div>• Modül 3: Yeşil Aklamadan (Greenwashing) Kaçınarak Şeffaf Marka İletişimi</div><div>• Modül 4: Aydınlı Markaları İçin Sürdürülebilirlik Değer Önerisi Tasarımı</div>
+          </div>
+          <div>
+            <div><b>Giderilen Yoksunluk:</b> Yeni nesil bilinçli müşterinin sürdürülebilirlik sorularına yanıt verememe, üretim ve tasarımda çevre standartlarını gözden kaçırma.</div>
+            <div style="margin-top:3px;"><b>Beklenen Çıktı:</b> Koleksiyon ve mağaza iletişiminde sürdürülebilir ürün hikâyelerinin doğru kullanımı; ESG uyum farkındalığında %90+ yeterlilik.</div>
+            <div style="margin-top:3px;"><b>Ölçümleme:</b> Eğitim sonu vaka değerlendirmesi ve departman bazlı sürdürülebilirlik aksiyon taahhüt takibi (L2-L3).</div>
+          </div>
+        </div>
+        <div class="bar-row">
+          <span class="pill-y ">YET-01 Müşteri: %15</span>
+          <span class="pill-y strong">YET-02 Marka: %45</span>
+          <span class="pill-y ">YET-03 İnsan: %5</span>
+          <span class="pill-y ">YET-04 Cesaret/Sonuç: %10</span>
+          <span class="pill-y ">YET-05 Güven: %25</span>
+        </div>
+      </div>
+      <div class="ino-card">
+        <div class="ino-head">
+          <div class="ino-title">INO-08 — Yeni Nesil (Z &amp; Alfa) Kuşağı Yönetimi ve Çok Kuşaklı İş Birliği</div>
+          <span class="badge">4 Saat • Rol Oynama + Vaka Atölyesi</span>
+        </div>
+        <div class="ino-meta"><b>Global Referans:</b> Leading Across Generations &amp; Future Workforce (Stanford / LinkedIn Learning &amp; Deloitte) &nbsp;|&nbsp; <b>Hedef Kitle:</b> Mağaza Müdürleri, Bölge Müdürleri, İK, Tüm İlk Kademe Yöneticiler</div>
+        <div class="ino-cols">
+          <div>
+            <b>Modül İçerikleri:</b>
+            <div>• Modül 1: Z Kuşağı Çalışanlarının Motivasyon, Anlam ve Esneklik Kodları</div><div>• Modül 2: Emir-Komuta Yerine Mikro-Koçluk ve Anlık Geri Bildirim Ritmi</div><div>• Modül 3: İlk 90 Günde Erken İşten Ayrılmayı (Early Turnover) Önleme Stratejileri</div><div>• Modül 4: X, Y ve Z Kuşaklarını Tek Hedefte Buluşturan Ekip Pratikleri</div>
+          </div>
+          <div>
+            <div><b>Giderilen Yoksunluk:</b> Mağazalarda yüksek ilk 90 gün işten ayrılma oranı, kuşaklar arası iletişim çatışması, motivasyon kaybı.</div>
+            <div style="margin-top:3px;"><b>Beklenen Çıktı:</b> Mağaza genç çalışan ilk 90 gün elde tutma (retention) oranında +%15-20 iyileşme.</div>
+            <div style="margin-top:3px;"><b>Ölçümleme:</b> 6 aylık yeni başlayan personel devir hızı karşılaştırması ve yönetici geri bildirim anketi (L4).</div>
+          </div>
+        </div>
+        <div class="bar-row">
+          <span class="pill-y ">YET-01 Müşteri: %5</span>
+          <span class="pill-y ">YET-02 Marka: %10</span>
+          <span class="pill-y strong">YET-03 İnsan: %55</span>
+          <span class="pill-y ">YET-04 Cesaret/Sonuç: %10</span>
+          <span class="pill-y ">YET-05 Güven: %20</span>
+        </div>
+      </div>
+      <div class="ino-card">
+        <div class="ino-head">
+          <div class="ino-title">INO-09 — Sosyal Ticaret (Social Commerce) ve Kısa Video ile Marka Hikâyeleştirme</div>
+          <span class="badge">4 Saat • Uygulamalı İçerik Stüdyosu</span>
+        </div>
+        <div class="ino-meta"><b>Global Referans:</b> Social Commerce, Creator Economy &amp; Digital Retail (Meta Blueprint / BoF / Coursera) &nbsp;|&nbsp; <b>Hedef Kitle:</b> Pazarlama, E-Ticaret, Marka Yönetimi, Gönüllü Mağaza Marka Elçileri</div>
+        <div class="ino-cols">
+          <div>
+            <b>Modül İçerikleri:</b>
+            <div>• Modül 1: Instagram, TikTok ve Canlı Yayın Ticaretinde Dönüşüm Dinamikleri</div><div>• Modül 2: 3 Saniyelik Kanca (Hook) Kuralı ile Ürün ve Kombin Anlatımı</div><div>• Modül 3: Mağaza Çalışanlarından Doğal Marka Elçileri (Employee Advocacy) Yaratma</div><div>• Modül 4: Marka Rehberi ve Kurumsal İtibar Kurallarına Uyumlu İçerik Üretimi</div>
+          </div>
+          <div>
+            <div><b>Giderilen Yoksunluk:</b> Dijital kampanyaların mağaza enerjisini yansıtamaması, düşük organik etkileşim ve marka dilinde tutarsızlık.</div>
+            <div style="margin-top:3px;"><b>Beklenen Çıktı:</b> Sosyal medya etkileşim oranında +%25 artış, dijital kampanyadan mağaza/web trafiğine dönüşüm artışı.</div>
+            <div style="margin-top:3px;"><b>Ölçümleme:</b> Atölye içi örnek içerik üretimi + kampanya etkileşim/tıklama (CTR) metrikleri (L2-L4).</div>
+          </div>
+        </div>
+        <div class="bar-row">
+          <span class="pill-y ">YET-01 Müşteri: %25</span>
+          <span class="pill-y strong">YET-02 Marka: %45</span>
+          <span class="pill-y ">YET-03 İnsan: %10</span>
+          <span class="pill-y ">YET-04 Cesaret/Sonuç: %15</span>
+          <span class="pill-y ">YET-05 Güven: %5</span>
+        </div>
+      </div>
+      <div class="ino-card">
+        <div class="ino-head">
+          <div class="ino-title">INO-10 — Çevik Perakende (Agile Retail) ve Hızlı Deney Tasarımı</div>
+          <span class="badge">6 Saat • Sprint Simülasyonu</span>
+        </div>
+        <div class="ino-meta"><b>Global Referans:</b> Agile Leadership &amp; Rapid Experimentation (MIT Sloan / Scrum.org / McKinsey) &nbsp;|&nbsp; <b>Hedef Kitle:</b> Merkez Proje Yöneticileri, Kategori, BT, Pazarlama, Bölge Müdürleri</div>
+        <div class="ino-cols">
+          <div>
+            <b>Modül İçerikleri:</b>
+            <div>• Modül 1: Uzun Planlama Döngülerinden 2 Haftalık Çevik Sprintlere Geçiş</div><div>• Modül 2: Pilot Mağaza Testleri (A/B Deneyleri) ile Riski Küçültüp Hız Kazanma</div><div>• Modül 3: Departmanlar Arası Çapraz Fonksiyonel Çalışma ve Engel Kaldırma</div><div>• Modül 4: Retrospektif Kültürü: Hızlı Öğren, Sadeleştir, Ölçekle</div>
+          </div>
+          <div>
+            <div><b>Giderilen Yoksunluk:</b> Bürokratik onay süreçleri nedeniyle sezon fırsatlarını kaçırma, departman siloları, başarısızlıktan korkarak deneyememe.</div>
+            <div style="margin-top:3px;"><b>Beklenen Çıktı:</b> Yeni kampanya ve proje devreye alma süresinde (Time-to-Market) %25-35 kısalma.</div>
+            <div style="margin-top:3px;"><b>Ölçümleme:</b> 90 gün içinde en az 1 çapraz ekip pilot sprintinin tamamlanma süresi ve başarı metriği (L3-L4).</div>
+          </div>
+        </div>
+        <div class="bar-row">
+          <span class="pill-y ">YET-01 Müşteri: %15</span>
+          <span class="pill-y ">YET-02 Marka: %10</span>
+          <span class="pill-y ">YET-03 İnsan: %25</span>
+          <span class="pill-y strong">YET-04 Cesaret/Sonuç: %45</span>
+          <span class="pill-y ">YET-05 Güven: %5</span>
+        </div>
+      </div>
+      <div class="ino-card">
+        <div class="ino-head">
+          <div class="ino-title">INO-11 — Nöro-Deneyim ve Davranışsal Ekonomi ile Müşteri Karar Psikolojisi</div>
+          <span class="badge">4 Saat • İnteraktif Vaka &amp; Deney Atölyesi</span>
+        </div>
+        <div class="ino-meta"><b>Global Referans:</b> Behavioral Economics &amp; Consumer Decision Science (Duke University / University of Toronto (Coursera)) &nbsp;|&nbsp; <b>Hedef Kitle:</b> Satış, Pazarlama, Görsel Düzenleme, Fiyatlandırma, E-Ticaret</div>
+        <div class="ino-cols">
+          <div>
+            <b>Modül İçerikleri:</b>
+            <div>• Modül 1: Müşteri Beyni Nasıl Karar Verir? (Sistem 1 vs. Sistem 2)</div><div>• Modül 2: Çapalama, Seçenek Paradoksu ve Kayıptan Kaçınma İlkeleri</div><div>• Modül 3: Mağaza İçi ve Web Sayfasında Etik Dürtme (Nudge) Tasarımı</div><div>• Modül 4: Manipülasyon Değil Güven: Müşteri Lehine Karar Kolaylaştırma</div>
+          </div>
+          <div>
+            <div><b>Giderilen Yoksunluk:</b> Müşteriye çok fazla seçenek sunup karar yorgunluğu yaratma, görsel ve fiyat algısını yönetememe.</div>
+            <div style="margin-top:3px;"><b>Beklenen Çıktı:</b> Müşteri dönüşüm oranında +%5-8 artış, kararsız müşteri kapanış süresinde kısalma.</div>
+            <div style="margin-top:3px;"><b>Ölçümleme:</b> Pilot mağaza/sayfa A/B dönüşüm oranı testi ve saha gözlem formu (L3-L4).</div>
+          </div>
+        </div>
+        <div class="bar-row">
+          <span class="pill-y strong">YET-01 Müşteri: %45</span>
+          <span class="pill-y ">YET-02 Marka: %15</span>
+          <span class="pill-y ">YET-03 İnsan: %5</span>
+          <span class="pill-y ">YET-04 Cesaret/Sonuç: %20</span>
+          <span class="pill-y ">YET-05 Güven: %15</span>
+        </div>
+      </div>
+      <div class="ino-card">
+        <div class="ino-head">
+          <div class="ino-title">INO-12 — Ticari Sağduyu ve Kârlılık Simülasyonu: Mağaza &amp; Kategori P&amp;L Yönetimi</div>
+          <span class="badge">6 Saat • İş Simülasyonu (Masaüstü / Dijital Oyun)</span>
+        </div>
+        <div class="ino-meta"><b>Global Referans:</b> Retail Financial Acumen &amp; Merchandising Profitability (Wharton / NRF / Harvard Business Publishing) &nbsp;|&nbsp; <b>Hedef Kitle:</b> Bölge Müdürleri, Mağaza Müdürleri, Kategori &amp; Satın Alma Uzmanları</div>
+        <div class="ino-cols">
+          <div>
+            <b>Modül İçerikleri:</b>
+            <div>• Modül 1: Ciro vs. Kârlılık: İndirim, İade ve Stok Maliyetinin P&amp;L'e Etkisi</div><div>• Modül 2: Metrekare Verimliliği, Personel Verimliliği ve Açık-Alım (Open-to-Buy)</div><div>• Modül 3: Sezon İçi Markdown (İndirim) Kararlarının Matematiksel Modellemesi</div><div>• Modül 4: Canlı Mağaza &amp; Kategori Kârlılık Simülasyon Yarışması</div>
+          </div>
+          <div>
+            <div><b>Giderilen Yoksunluk:</b> Sadece ciroya odaklanıp brüt kâr marjını eritme, stok maliyetini ve gider yönetimini okuyamama.</div>
+            <div style="margin-top:3px;"><b>Beklenen Çıktı:</b> Brüt kâr marjında +%1,5-3 puan koruma, gereksiz indirim ve stok fazlasında azalma.</div>
+            <div style="margin-top:3px;"><b>Ölçümleme:</b> Simülasyon kârlılık skoru + takip eden çeyrekte mağaza/kategori brüt kâr gerçekleşmesi (L2-L4).</div>
+          </div>
+        </div>
+        <div class="bar-row">
+          <span class="pill-y ">YET-01 Müşteri: %15</span>
+          <span class="pill-y ">YET-02 Marka: %15</span>
+          <span class="pill-y ">YET-03 İnsan: %10</span>
+          <span class="pill-y strong">YET-04 Cesaret/Sonuç: %50</span>
+          <span class="pill-y ">YET-05 Güven: %10</span>
+        </div>
+      </div>
+      <div class="ino-card">
+        <div class="ino-head">
+          <div class="ino-title">INO-13 — Görsel Mağazacılık 4.0: Isı Haritaları ve Duyusal Deneyim Tasarımı</div>
+          <span class="badge">6 Saat • Saha &amp; Mağaza Uygulamalı</span>
+        </div>
+        <div class="ino-meta"><b>Global Referans:</b> Visual Merchandising &amp; Experiential Retail Design (London College of Fashion / BoF) &nbsp;|&nbsp; <b>Hedef Kitle:</b> Görsel Düzenleme, Mağaza Müdürleri, RSD, Marka Ekipleri</div>
+        <div class="ino-cols">
+          <div>
+            <b>Modül İçerikleri:</b>
+            <div>• Modül 1: Vitrinin 3 Saniye Kuralı: Yaya Trafiğini Mağazaya Çekme Bilimi</div><div>• Modül 2: Mağaza İçi Müşteri Akışı, Soğuk Bölgeleri Canlandırma ve Isı Haritası Okuma</div><div>• Modül 3: Renk Bloklama, Hikâye Masaları ve Çapraz Kombin Yerleşimi</div><div>• Modül 4: Pierre Cardin / Cacharel / U.S. Polo Assn. Marka Standartları Denetimi</div>
+          </div>
+          <div>
+            <div><b>Giderilen Yoksunluk:</b> Standart dışı reyon dizilimi, düşük vitrin giriş oranı, soğuk bölgelerde ürünlerin satılmadan kalması.</div>
+            <div style="margin-top:3px;"><b>Beklenen Çıktı:</b> Mağaza giriş (footfall) dönüşümünde +%8-12 artış, görsel denetim skorlarında %90+ uyum.</div>
+            <div style="margin-top:3px;"><b>Ölçümleme:</b> Eğitim öncesi/sonrası mağaza görsel denetim puanı ve vitrin/masa ürün satış hızı (L3-L4).</div>
+          </div>
+        </div>
+        <div class="bar-row">
+          <span class="pill-y strong">YET-01 Müşteri: %35</span>
+          <span class="pill-y strong">YET-02 Marka: %45</span>
+          <span class="pill-y ">YET-03 İnsan: %5</span>
+          <span class="pill-y ">YET-04 Cesaret/Sonuç: %15</span>
+          <span class="pill-y ">YET-05 Güven: %0</span>
+        </div>
+      </div>
+      <div class="ino-card">
+        <div class="ino-head">
+          <div class="ino-title">INO-14 — Kriz Anında Liderlik, Bilişsel Esneklik ve Tükenmişlik Kalkanı</div>
+          <span class="badge">4 Saat • İnteraktif Atölye</span>
+        </div>
+        <div class="ino-meta"><b>Global Referans:</b> Resilient Leadership &amp; Cognitive Agility Under Pressure (Yale / Penn Positive Psychology / Harvard) &nbsp;|&nbsp; <b>Hedef Kitle:</b> Tüm Yöneticiler, Yoğun Sezon Saha Liderleri, Merkez Uzmanları</div>
+        <div class="ino-cols">
+          <div>
+            <b>Modül İçerikleri:</b>
+            <div>• Modül 1: Yüksek Baskı ve Sezon Piklerinde Beynin Stres Tepkisini Yönetmek</div><div>• Modül 2: Bilişsel Yeniden Çerçeveleme ve Belirsizlikte Net Karar Alma</div><div>• Modül 3: Ekip İçi Duygusal Bulaşmayı Yönetme ve Sakin Liderlik Duruşu</div><div>• Modül 4: Kişisel Enerji ve Odak Protokolü (Mikro-Yenilenme Alışkanlıkları)</div>
+          </div>
+          <div>
+            <div><b>Giderilen Yoksunluk:</b> Yoğun kampanya/sezon dönemlerinde panik kararlar, ekip içi gerginlik, tükenmişlik ve devamsızlık artışı.</div>
+            <div style="margin-top:3px;"><b>Beklenen Çıktı:</b> Yüksek baskı dönemlerinde ekip memnuniyetinde istikrar, yönetici karar kalitesinde ve odak süresinde artış.</div>
+            <div style="margin-top:3px;"><b>Ölçümleme:</b> Stres/yılmazlık öz-değerlendirme envanteri (ön-test/son-test) ve 60 günlük ekip nabız anketi (L2-L3).</div>
+          </div>
+        </div>
+        <div class="bar-row">
+          <span class="pill-y ">YET-01 Müşteri: %5</span>
+          <span class="pill-y ">YET-02 Marka: %5</span>
+          <span class="pill-y strong">YET-03 İnsan: %35</span>
+          <span class="pill-y strong">YET-04 Cesaret/Sonuç: %35</span>
+          <span class="pill-y ">YET-05 Güven: %20</span>
+        </div>
+      </div>
+      <div class="ino-card">
+        <div class="ino-head">
+          <div class="ino-title">INO-15 — Radikal Şeffaflık ve Geliştiren Geri Bildirim Sanatı</div>
+          <span class="badge">4 Saat • Canlı Senaryo &amp; Simülasyon</span>
+        </div>
+        <div class="ino-meta"><b>Global Referans:</b> Radical Candor &amp; Coaching Feedback Mastery (Kim Scott / Center for Creative Leadership (CCL)) &nbsp;|&nbsp; <b>Hedef Kitle:</b> Tüm Yöneticiler, RSD, Takım Liderleri, İK İş Ortakları</div>
+        <div class="ino-cols">
+          <div>
+            <b>Modül İçerikleri:</b>
+            <div>• Modül 1: Kişisel Özen + Doğrudan Meydan Okuma: Radikal Şeffaflık Matrisi</div><div>• Modül 2: SBI (Durum-Davranış-Etki) Modeli ile Yargısız ve Somut Geri Bildirim</div><div>• Modül 3: Savunmaya Geçen Çalışanla Zor Konuşmaları Güvenle Yönetmek</div><div>• Modül 4: Geri Bildirim Almak: Liderin Kendi Kör Noktalarını Açması</div>
+          </div>
+          <div>
+            <div><b>Giderilen Yoksunluk:</b> Performans sorunlarının yıl sonuna kadar ertelenmesi, kırıcı eleştiri veya aşırı çekingenlik nedeniyle gelişimin durması.</div>
+            <div style="margin-top:3px;"><b>Beklenen Çıktı:</b> Düzenli 1-1 geri bildirim görüşme oranında %85+ yaygınlaşma, performans gelişim hızında artış.</div>
+            <div style="margin-top:3px;"><b>Ölçümleme:</b> Eğitim içi rol oynama rubriği + 60 gün sonra çalışanların 'Yöneticimden geliştirici geri bildirim alıyorum' skoru (L2-L3).</div>
+          </div>
+        </div>
+        <div class="bar-row">
+          <span class="pill-y ">YET-01 Müşteri: %5</span>
+          <span class="pill-y ">YET-02 Marka: %5</span>
+          <span class="pill-y strong">YET-03 İnsan: %50</span>
+          <span class="pill-y ">YET-04 Cesaret/Sonuç: %10</span>
+          <span class="pill-y strong">YET-05 Güven: %30</span>
+        </div>
+      </div>
+      <div class="ino-card">
+        <div class="ino-head">
+          <div class="ino-title">INO-16 — Veri Odaklı Tedarik Zinciri, Talep Tahminleme ve Hızlı Moda Çevikliği</div>
+          <span class="badge">6 Saat • Vaka + Süreç Simülasyonu</span>
+        </div>
+        <div class="ino-meta"><b>Global Referans:</b> Supply Chain Analytics &amp; Fashion Operations (MITx Supply Chain / Rutgers (Coursera)) &nbsp;|&nbsp; <b>Hedef Kitle:</b> Tedarik Zinciri, Lojistik, Planlama, Üretim, Satın Alma</div>
+        <div class="ino-cols">
+          <div>
+            <b>Modül İçerikleri:</b>
+            <div>• Modül 1: Hazır Giyimde Talep Tahmin Hatalarının Maliyeti (Yok Satma vs. Fazla Stok)</div><div>• Modül 2: Tedarik Süresi (Lead Time) Kısaltma ve Darboğaz Yönetimi</div><div>• Modül 3: Depo-Mağaza İkmal (Replenishment) Optimizasyonu ve Veri Akışı</div><div>• Modül 4: Tedarikçi Risk Yönetimi ve Kriz Senaryo Planlaması</div>
+          </div>
+          <div>
+            <div><b>Giderilen Yoksunluk:</b> Beden kırılmaları (size-out), geç mağaza sevkiyatı, yüksek depo stok maliyeti ve departmanlar arası bilgi kopukluğu.</div>
+            <div style="margin-top:3px;"><b>Beklenen Çıktı:</b> Mağaza kritik beden bulunurluk oranında +%6-10 artış, stok devir süresinde iyileşme.</div>
+            <div style="margin-top:3px;"><b>Ölçümleme:</b> Eğitim sonrası 1 çeyreklik beden bulunurluk (in-stock rate) ve zamanında teslimat (OTIF) KPI'ları (L4).</div>
+          </div>
+        </div>
+        <div class="bar-row">
+          <span class="pill-y ">YET-01 Müşteri: %20</span>
+          <span class="pill-y ">YET-02 Marka: %10</span>
+          <span class="pill-y ">YET-03 İnsan: %10</span>
+          <span class="pill-y strong">YET-04 Cesaret/Sonuç: %50</span>
+          <span class="pill-y ">YET-05 Güven: %10</span>
+        </div>
+      </div>
+      <div class="ino-card">
+        <div class="ino-head">
+          <div class="ino-title">INO-17 — Kazan-Kazan Stratejik Müzakere ve Tedarikçi/Paydaş İlişkileri</div>
+          <span class="badge">6 Saat • Müzakere Simülasyonu</span>
+        </div>
+        <div class="ino-meta"><b>Global Referans:</b> Successful Negotiation: Essential Strategies and Skills (University of Michigan / Harvard PON) &nbsp;|&nbsp; <b>Hedef Kitle:</b> Satın Alma, Toptan Satış, Kiralama/AVM, Finans, Yöneticiler</div>
+        <div class="ino-cols">
+          <div>
+            <b>Modül İçerikleri:</b>
+            <div>• Modül 1: Hazırlık Mimarisi: BATNA, ZOPA ve Güç Dengesi Analizi</div><div>• Modül 2: Fiyat Odaklı Pazarlıktan Değer Yaratan Müzakereye Geçiş</div><div>• Modül 3: Zor Tedarikçi, AVM ve Kurumsal Müşteri Masalarında İkna Taktikleri</div><div>• Modül 4: Uzun Vadeli Güven İnşası ve Sözleşme Sonrası İlişki Yönetimi</div>
+          </div>
+          <div>
+            <div><b>Giderilen Yoksunluk:</b> Hazırlıksız masaya oturma, gereksiz taviz verme veya agresif pazarlık sonucu uzun vadeli iş ortaklığını zedeleme.</div>
+            <div style="margin-top:3px;"><b>Beklenen Çıktı:</b> Satın alma ve kiralama görüşmelerinde ölçülebilir maliyet avantajı (%2-5) ve yüksek paydaş memnuniyeti.</div>
+            <div style="margin-top:3px;"><b>Ölçümleme:</b> Simülasyon performans puanı + takip eden 2 çeyrekteki anlaşma tasarruf/koşul iyileşme raporu (L2-L4).</div>
+          </div>
+        </div>
+        <div class="bar-row">
+          <span class="pill-y ">YET-01 Müşteri: %15</span>
+          <span class="pill-y ">YET-02 Marka: %10</span>
+          <span class="pill-y ">YET-03 İnsan: %10</span>
+          <span class="pill-y strong">YET-04 Cesaret/Sonuç: %35</span>
+          <span class="pill-y strong">YET-05 Güven: %30</span>
+        </div>
+      </div>
+      <div class="ino-card">
+        <div class="ino-head">
+          <div class="ino-title">INO-18 — Tasarım Odaklı Düşünme (Design Thinking) ile Müşteri İnovasyonu</div>
+          <span class="badge">6 Saat • Prototipleme Sprint Atölyesi</span>
+        </div>
+        <div class="ino-meta"><b>Global Referans:</b> Design Thinking for Innovation &amp; Service Design (IDEO U / University of Virginia Darden (Coursera)) &nbsp;|&nbsp; <b>Hedef Kitle:</b> Ürün Geliştirme, Tasarım, Pazarlama, E-Ticaret, İK, Mağaza Müdürleri</div>
+        <div class="ino-cols">
+          <div>
+            <b>Modül İçerikleri:</b>
+            <div>• Modül 1: Empati Haritası: Müşterinin Söylemediği İhtiyacı Sahada Gözlemlemek</div><div>• Modül 2: Doğru Problemi Tanımlama ('Nasıl Yapabiliriz?' Çerçevesi)</div><div>• Modül 3: Hızlı Fikir Üretimi ve Düşük Maliyetli Prototip Tasarımı</div><div>• Modül 4: Gerçek Müşteri/Çalışan ile Test ve İterasyon Sunumu</div>
+          </div>
+          <div>
+            <div><b>Giderilen Yoksunluk:</b> Alışılmış kalıplarla sorun çözmeye çalışma, masa başında müşteri varsayımı yapma, yeni fikirlerin hayata geçememesi.</div>
+            <div style="margin-top:3px;"><b>Beklenen Çıktı:</b> Her atölyeden Aydınlı operasyonunda test edilebilir en az 3 somut iyileştirme prototipi çıkması.</div>
+            <div style="margin-top:3px;"><b>Ölçümleme:</b> Atölye sonu prototip jürisi + 60 gün içinde sahada pilot uygulanan fikir sayısı (L2-L4).</div>
+          </div>
+        </div>
+        <div class="bar-row">
+          <span class="pill-y strong">YET-01 Müşteri: %40</span>
+          <span class="pill-y ">YET-02 Marka: %15</span>
+          <span class="pill-y ">YET-03 İnsan: %20</span>
+          <span class="pill-y ">YET-04 Cesaret/Sonuç: %25</span>
+          <span class="pill-y ">YET-05 Güven: %0</span>
+        </div>
+      </div>
+      <div class="ino-card">
+        <div class="ino-head">
+          <div class="ino-title">INO-19 — Siber Hijyen, KVKK ve Yapay Zekâ Çağında Kurumsal Güven</div>
+          <span class="badge">2 Saat • E-Öğrenme + İnteraktif Phishing Simülasyonu</span>
+        </div>
+        <div class="ino-meta"><b>Global Referans:</b> Cybersecurity for Everyone &amp; Data Privacy Ethics (University of Maryland / Google Cybersecurity (Coursera)) &nbsp;|&nbsp; <b>Hedef Kitle:</b> Tüm Merkez, Mağaza, E-Ticaret ve Lojistik Çalışanları</div>
+        <div class="ino-cols">
+          <div>
+            <b>Modül İçerikleri:</b>
+            <div>• Modül 1: Sosyal Mühendislik, Oltalama (Phishing) ve Deepfake Dolandırıcılıkları</div><div>• Modül 2: Mağaza Kasa ve Müşteri Kişisel Verilerinin (KVKK) Korunması</div><div>• Modül 3: Kurumsal Veriyi Halka Açık Yapay Zekâ Araçlarına Sızdırmama Kuralları</div><div>• Modül 4: Şüpheli Durumda 60 Saniyede Bildirim ve Hesap Verebilirlik</div>
+          </div>
+          <div>
+            <div><b>Giderilen Yoksunluk:</b> Oltalama e-postalarına tıklama, müşteri telefon/e-posta verisini güvensiz paylaşma, gizli Excel tablolarını harici YZ'ye yükleme.</div>
+            <div style="margin-top:3px;"><b>Beklenen Çıktı:</b> Phishing simülasyonu tıklama oranında %70+ düşüş, KVKK ve veri güvenliği ihlal riskinde belirgin azalma.</div>
+            <div style="margin-top:3px;"><b>Ölçümleme:</b> Eğitim sonu bilgi testi (%85 geçme) + çeyreklik BT phishing simülasyon raporları (L2-L4).</div>
+          </div>
+        </div>
+        <div class="bar-row">
+          <span class="pill-y ">YET-01 Müşteri: %10</span>
+          <span class="pill-y ">YET-02 Marka: %10</span>
+          <span class="pill-y ">YET-03 İnsan: %5</span>
+          <span class="pill-y ">YET-04 Cesaret/Sonuç: %10</span>
+          <span class="pill-y strong">YET-05 Güven: %65</span>
+        </div>
+      </div>
+      <div class="ino-card">
+        <div class="ino-head">
+          <div class="ino-title">INO-20 — Kültürlerarası İletişim ve Küresel Moda Markası Temsili (CQ)</div>
+          <span class="badge">4 Saat • Vaka &amp; İletişim Atölyesi</span>
+        </div>
+        <div class="ino-meta"><b>Global Referans:</b> Cultural Intelligence (CQ) &amp; Global Luxury Retail Service (Cultural Intelligence Center / INSEAD) &nbsp;|&nbsp; <b>Hedef Kitle:</b> Turistik/A+ Mağazalar, Yurtdışı Operasyonlar, İhracat, Marka Yönetimi</div>
+        <div class="ino-cols">
+          <div>
+            <b>Modül İçerikleri:</b>
+            <div>• Modül 1: Kültürel Zekâ (CQ) Nedir? Uluslararası Müşteri Beklenti Haritası</div><div>• Modül 2: Orta Doğu, Avrupa, CIS ve Asya Müşteri Profillerinde Hizmet İncelikleri</div><div>• Modül 3: Dil Bariyerini Aşan Beden Dili, Nezaket ve Global Satış İngilizcesi Kalıpları</div><div>• Modül 4: Aydınlı Markalarını Uluslararası Arenada Temsil Standartları</div>
+          </div>
+          <div>
+            <div><b>Giderilen Yoksunluk:</b> Yabancı müşterilerle iletişim çekingenliği, kültürel yanlış anlamalar nedeniyle yüksek sepet potansiyelini kaçırma.</div>
+            <div style="margin-top:3px;"><b>Beklenen Çıktı:</b> Tax-free / yabancı müşteri dönüşüm oranında +%12-15 artış, uluslararası operasyonlarda paydaş uyumu.</div>
+            <div style="margin-top:3px;"><b>Ölçümleme:</b> Turistik/A+ mağazalarda tax-free işlem hacmi ve yabancı müşteri memnuniyet geri bildirimi (L4).</div>
+          </div>
+        </div>
+        <div class="bar-row">
+          <span class="pill-y strong">YET-01 Müşteri: %40</span>
+          <span class="pill-y strong">YET-02 Marka: %30</span>
+          <span class="pill-y ">YET-03 İnsan: %20</span>
+          <span class="pill-y ">YET-04 Cesaret/Sonuç: %5</span>
+          <span class="pill-y ">YET-05 Güven: %5</span>
+        </div>
+      </div>
+</div>
+
+<!-- ==================== DEPARTMAN BECERİ HARİTASI ==================== -->
+<div class="page-break">
+  <h2>5. Yeni Dünyada Kurumsal Perakende — Departman Bazlı Beceri & Eğitim Haritası</h2>
+  <p style="margin-top:0;color:#475569;">Aydınlı Grup'un 10 ana fonksiyonu için 2027 kritik becerileri, mevcut iç eğitimler, Enocta dijital paketleri ve yeni inovatif öneriler tek matriste birleştirilmiştir.</p>
+  <table>
+    <thead>
+      <tr>
+        <th style="width:15%">Departman</th>
+        <th style="width:21%">2027 Kritik Beceriler</th>
+        <th style="width:22%">İç Eğitim + Enocta</th>
+        <th style="width:22%">Önerilen İnovatif Eğitimler</th>
+        <th style="width:20%">Hedef KPI Etkisi</th>
+      </tr>
+    </thead>
+    <tbody>
+      
+        <tr class="avoid-break">
+          <td><b>Mağazacılık &amp; Saha Operasyon</b><br/><span class="badge badge-navy">YET-01 (%40), YET-02 (%25), YET-04 (%20)</span></td>
+          <td>Premium müşteri deneyimi, omnichannel satış, kişisel stil danışmanlığı, Z kuşağı koçluğu, perakende matematiği</td>
+          <td><b>İç:</b> Satışta Başarının Anahtarları, 4 Adımda İlave Satış, Müşteri Dönüşüm Odaklı Satış, Perakende Matematiği, Stil Matematiği<br/><b>Enocta:</b> 21ENC114 Perakende SD Serisi, 24ENC4479 Temel Perakende Aritmetiği, 25ENC4824 YZ ile Perakende Adaptasyon</td>
+          <td>INO-02 Lüks/Premium Deneyim, INO-03 Omnichannel Yolculuk, INO-05 Stil Danışmanlığı, INO-08 Z Kuşağı Yönetimi</td>
+          <td>Dönüşüm Oranı (+%5-8), UPT (+%12-18), Gizli Müşteri (+10 puan), İlk 90 Gün Retention (+%15)</td>
+        </tr>
+        <tr class="avoid-break">
+          <td><b>Kategori, Planlama &amp; Merchandising</b><br/><span class="badge badge-navy">YET-04 (%50), YET-01 (%25), YET-02 (%15)</span></td>
+          <td>Veri hikâyeleştirme, sezon P&amp;L &amp; GMROI yönetimi, üretken YZ ile talep/trend analizi, çevik deneme</td>
+          <td><b>İç:</b> Excel İleri Seviye, Perakende Matematiği, Perakendede Rakip Analizi, Hibrit Zekâ<br/><b>Enocta:</b> 26ENC5436 Verinin Gücü ile Karar Verme, 24ENC4398 A'dan Z'ye Power BI, 25ENC4662 Veri Okuryazarlığı</td>
+          <td>INO-01 YZ Karar Mühendisliği, INO-04 Veri Hikâyeleştirme, INO-12 Ticari Sağduyu &amp; P&amp;L, INO-10 Çevik Perakende</td>
+          <td>Brüt Kâr Marjı (+%1,5-3 puan), Sell-Through (+%6), Stok Devir Hızı (+%10)</td>
+        </tr>
+        <tr class="avoid-break">
+          <td><b>Tasarım &amp; Ürün Geliştirme</b><br/><span class="badge badge-navy">YET-02 (%45), YET-01 (%30), YET-04 (%15)</span></td>
+          <td>Sürdürülebilir tekstil &amp; ESG, tasarım odaklı düşünme (Design Thinking), üretken YZ ile koleksiyon konsepti, marka DNA'sı</td>
+          <td><b>İç:</b> Temel Tekstil &amp; Ürün Bilgisi, Denimin Büyülü Hikayesi, Stil Matematiği, Temel Yaratıcı Drama<br/><b>Enocta:</b> 25ENC4790 ESG Yaklaşımı, 26ENC5396 Generative AI 101, 24ENC4414 YZ için Analitik &amp; Eleştirel Düşünce</td>
+          <td>INO-07 Sürdürülebilir Moda &amp; ESG, INO-18 Design Thinking, INO-02 Lüks/Premium Marka Mirası</td>
+          <td>Koleksiyon İlk Fiyat Satış Oranı (+%8), Numune Onay Hızı (+%20), Sürdürülebilir Ürün Payı</td>
+        </tr>
+        <tr class="avoid-break">
+          <td><b>E-Ticaret &amp; Dijital Deneyim</b><br/><span class="badge badge-navy">YET-01 (%45), YET-04 (%30), YET-02 (%15)</span></td>
+          <td>Omnichannel mimari, davranışsal ekonomi &amp; CRO (dönüşüm optimizasyonu), sosyal ticaret, YZ destekli kişiselleştirme</td>
+          <td><b>İç:</b> Müşteri Dönüşüm Odaklı Satış, Nöro Satış, Hibrit Zekâ, Excel Orta/İleri<br/><b>Enocta:</b> 22ENC32 Dijital ve Fiziksel Kanallarda Müşteri Deneyimi, 24ENC4410 Üretken YZ ile Müşteri Deneyimi, 24ENC4373 Yeni Müşteri Dijital Kalp</td>
+          <td>INO-03 Omnichannel Yolculuk, INO-11 Nöro-Deneyim &amp; Karar Psikolojisi, INO-09 Social Commerce</td>
+          <td>Web/App Dönüşüm Oranı (+%10), Sepet Terk Oranı (-%8), Omnichannel Sipariş Payı (+%20)</td>
+        </tr>
+        <tr class="avoid-break">
+          <td><b>Pazarlama &amp; Marka Yönetimi</b><br/><span class="badge badge-navy">YET-02 (%45), YET-01 (%35), YET-04 (%15)</span></td>
+          <td>Kısa video &amp; sosyal ticaret hikâyeleştirme, lüks marka konumlandırma, veri odaklı kampanya ROI, yeşil aklama olmadan ESG iletişimi</td>
+          <td><b>İç:</b> Kurumsal İmaj, Temel Sunum Becerileri, Nöro Satış, Hibrit Zekâ<br/><b>Enocta:</b> 26ENC5515 Müşteri DNA'sı, 25ENC4829 Memnuniyetten Sadakate, 24ENC4411 Üretken YZ ile Satış Süreci</td>
+          <td>INO-09 Social Commerce, INO-02 Lüks/Premium Deneyim, INO-07 Sürdürülebilir Moda, INO-11 Nöro-Deneyim</td>
+          <td>Organik Etkileşim (+%25), Marka Bilinirliği &amp; NPS (+8 puan), Kampanya ROAS Artışı</td>
+        </tr>
+        <tr class="avoid-break">
+          <td><b>Tedarik Zinciri, Satın Alma &amp; Lojistik</b><br/><span class="badge badge-navy">YET-04 (%45), YET-05 (%25), YET-01 (%15)</span></td>
+          <td>Talep tahminleme &amp; ikmal analitiği, stratejik müzakere, tedarikçi risk &amp; ESG uyumu, yalın/5S süreç yönetimi</td>
+          <td><b>İç:</b> 5S Eğitimi, Excel İleri Seviye, Zaman Yönetimi &amp; Delegasyon, Çatışma Yönetimi<br/><b>Enocta:</b> 24ENC4325 Profesyoneller İçin Müzakere, 21ENC03 VUCA Dünyasında Stratejik Yönetim, 25ENC4790 ESG</td>
+          <td>INO-16 Veri Odaklı Tedarik Zinciri, INO-17 Kazan-Kazan Müzakere, INO-10 Çevik Perakende</td>
+          <td>Kritik Beden Bulunurluğu (+%6-10), OTIF Zamanında Teslimat (%96+), Satın Alma Tasarrufu (%2-5)</td>
+        </tr>
+        <tr class="avoid-break">
+          <td><b>Üretim &amp; Kalite Yönetimi</b><br/><span class="badge badge-navy">YET-02 (%35), YET-04 (%35), YET-05 (%20)</span></td>
+          <td>Sürdürülebilir üretim standartları, 5S &amp; yalın kalite, veri odaklı kök neden analizi, çapraz ekip iş birliği</td>
+          <td><b>İç:</b> Temel Tekstil &amp; Ürün Bilgisi, 5S Eğitimi, İletişim Becerileri, Etkin Takım Oluşturma<br/><b>Enocta:</b> 25ENC4790 ESG Yaklaşımı, 25ENC4667 Etik İlkeler, 24ENC4413 Ekip Üyesi Olarak YZ</td>
+          <td>INO-07 Sürdürülebilir Moda &amp; Döngüsel Tekstil, INO-10 Çevik Süreçler, INO-06 Psikolojik Güvenlik</td>
+          <td>Kalite Kaynaklı İade/Fire Oranı (-%15), Üretim Çevrim Süresi (-%10)</td>
+        </tr>
+        <tr class="avoid-break">
+          <td><b>Finans, Muhasebe &amp; Mali Kontrol</b><br/><span class="badge badge-navy">YET-04 (%45), YET-05 (%40), YET-03 (%10)</span></td>
+          <td>YZ &amp; otomasyon destekli finansal raporlama, ticari iş ortaklığı (Finance BP), veri hikâyeleştirme, etik &amp; uyum</td>
+          <td><b>İç:</b> Excel İleri Seviye, Etkili PowerPoint, Temel Sunum Becerileri, Hibrit Zekâ<br/><b>Enocta:</b> 24ENC4398 Power BI, 22ENC42 Rüşvet ve Yolsuzlukla Mücadele, 25ENC4914 KVKK, 26ENC5436 Verinin Gücü</td>
+          <td>INO-01 YZ Karar Mühendisliği, INO-04 Veri Hikâyeleştirme, INO-12 P&amp;L Simülasyonu, INO-19 Siber Hijyen</td>
+          <td>Aylık Kapanış &amp; Raporlama Hızı (+%30), Bütçe Sapma Doğruluğu, %100 Uyum</td>
+        </tr>
+        <tr class="avoid-break">
+          <td><b>İnsan Kaynakları &amp; Aydınlı Akademi</b><br/><span class="badge badge-navy">YET-03 (%50), YET-05 (%25), YET-04 (%15)</span></td>
+          <td>İnsan analitiği (People Analytics), psikolojik güvenlik, radikal şeffaflık &amp; koçluk, çok kuşaklı yetenek tutma, YZ destekli L&amp;D</td>
+          <td><b>İç:</b> Birebir Koçluk (Adler), Duygusal Zeka 1-2, 4857 İş Kanunu, Liderlik Psikolojisi, Güçlü Soru Sorma<br/><b>Enocta:</b> 26ENC5534 Agentic Leadership, 25ENC4942 Geri Bildirimin Gücü, 25ENC4976 Performansın Gücü, 26ENC5550 CQ</td>
+          <td>INO-06 Psikolojik Güvenlik, INO-08 Z Kuşağı Yönetimi, INO-15 Radikal Şeffaflık, INO-14 Krizde Yılmazlık</td>
+          <td>Çalışan Bağlılığı (+12 puan), Gönüllü Turnover (-%20), Eğitim ROI (4x+)</td>
+        </tr>
+        <tr class="avoid-break">
+          <td><b>BT, Veri Analitiği &amp; Dijital Altyapı</b><br/><span class="badge badge-navy">YET-04 (%40), YET-05 (%35), YET-03 (%15)</span></td>
+          <td>Kurumsal üretken YZ mimarisi, siber güvenlik &amp; KVKK, çevik ürün yönetimi, iş birimleriyle yalın iletişim</td>
+          <td><b>İç:</b> Hibrit Zekâ, İletişim Becerileri, Zaman Yönetimi &amp; Delegasyon, Temel Sunum Becerileri<br/><b>Enocta:</b> 26ENC5021 Siber Hijyen 101, 25ENC4940 Kendi GPT'ni Tasarla, 26ENC5396 GenAI 101, 22ENC26 OKR</td>
+          <td>INO-19 Siber Hijyen &amp; KVKK, INO-01 YZ Karar Mühendisliği, INO-10 Çevik Perakende, INO-18 Design Thinking</td>
+          <td>Phishing Tıklama (-%70), Proje Teslim Hızı (+%25), İç Müşteri Memnuniyeti (+15 puan)</td>
+        </tr>
+    </tbody>
+  </table>
+</div>
+
+<!-- ==================== MEVCUT İÇ EĞİTİM & ENOCTA STRATEJİK ÖZET ==================== -->
+<div>
+  <h2>6. Mevcut İç Eğitim Envanteri (62 Eğitim) & Stratejik Enocta Eşleşmesi</h2>
+  <div style="display:grid;grid-template-columns:1fr 1.35fr;gap:14px;margin-bottom:10px;">
+    <div>
+      <h3>Mevcut 62 İç Eğitimin Kategori Dağılımı</h3>
+      <table>
+        <thead><tr><th>Kategori</th><th style="width:24%">Eğitim Adedi</th></tr></thead>
+        <tbody>
+          <tr><td>Satış &amp; Müşteri Deneyimi</td><td><b>12</b></td></tr><tr><td>İletişim &amp; Kişisel Etkinlik</td><td><b>12</b></td></tr><tr><td>Liderlik &amp; Ekip Yönetimi</td><td><b>10</b></td></tr><tr><td>Kişisel Gelişim &amp; Yılmazlık</td><td><b>10</b></td></tr><tr><td>Analitik, Veri &amp; Operasyon</td><td><b>7</b></td></tr><tr><td>Ürün, Tekstil &amp; Marka</td><td><b>6</b></td></tr><tr><td>Oryantasyon &amp; Kurum Kültürü</td><td><b>4</b></td></tr><tr><td>Hukuk, Etik &amp; Uyum</td><td><b>1</b></td></tr>
+        </tbody>
+      </table>
+      <div class="callout">
+        <div class="callout-title">Açık Eğitimler & Canlı Sistem Entegrasyonu</div>
+        <code>https://apps.aydinli.com.tr/event/index.php</code> açık eğitim portalı, Aydınlı Akademi web uygulamasının ana menüsüne <b>"Açık Eğitimler"</b> sekmesi olarak gömülmüştür. Tüm 62 iç eğitim ve 20 inovatif öneri web kataloğunda aranabilir ve talep edilebilir durumdadır.
+      </div>
+    </div>
+    <div>
+      <h3>Enocta Katalogundan Seçilmiş Stratejik Öncelikli Paketler (748 İçinden İlk 14)</h3>
+      <table>
+        <thead>
+          <tr>
+            <th style="width:18%">CRM Kodu</th>
+            <th style="width:46%">Enocta Eğitim Adı</th>
+            <th style="width:26%">Aydınlı Ana Yetkinlik</th>
+            <th style="width:10%">Süre</th>
+          </tr>
+        </thead>
+        <tbody>
+          
+            <tr>
+              <td><code>21ENC115</code></td>
+              <td>Yeni Çağda İknanın İncelikleri</td>
+              <td>Müşteriyle Başlarız (%50)</td>
+              <td>55 dk</td>
+            </tr>
+            <tr>
+              <td><code>24ENC4325</code></td>
+              <td>Profesyoneller İçin Müzakere Becerileri</td>
+              <td>İnsanımızla Büyürüz (%50)</td>
+              <td>80 dk</td>
+            </tr>
+            <tr>
+              <td><code>24ENC4411</code></td>
+              <td>Üretken Yapay Zeka ile Satış Sürecini Yeniden Tasarlamak</td>
+              <td>Müşteriyle Başlarız (%50)</td>
+              <td>32 dk</td>
+            </tr>
+            <tr>
+              <td><code>24ENC4413</code></td>
+              <td>Ekip Üyesi Olarak Yapay Zekadan Yararlanmak</td>
+              <td>Cesaret ve Sonuç (%55)</td>
+              <td>31 dk</td>
+            </tr>
+            <tr>
+              <td><code>26ENC5436</code></td>
+              <td>Verinin Gücü ile Karar Verme</td>
+              <td>Cesaret ve Sonuç (%55)</td>
+              <td>33 dk</td>
+            </tr>
+            <tr>
+              <td><code>21ENC03</code></td>
+              <td>VUCA Dünyasında Stratejik Yönetim</td>
+              <td>Cesaret ve Sonuç (%55)</td>
+              <td>125 dk</td>
+            </tr>
+            <tr>
+              <td><code>21ENC114</code></td>
+              <td>Perakende Satış Danışmanı Video Serisi</td>
+              <td>Müşteriyle Başlarız (%50)</td>
+              <td>73 dk</td>
+            </tr>
+            <tr>
+              <td><code>22ENC26</code></td>
+              <td>Hedef Yönetiminde Güçlü Bir Araç: OKR</td>
+              <td>Cesaret ve Sonuç (%55)</td>
+              <td>60 dk</td>
+            </tr>
+            <tr>
+              <td><code>22ENC32</code></td>
+              <td>Dijital ve Fiziksel Kanallarda Etkili Müşteri Deneyimini Yaratma</td>
+              <td>Müşteriyle Başlarız (%50)</td>
+              <td>22 dk</td>
+            </tr>
+            <tr>
+              <td><code>22ENC42</code></td>
+              <td>Rüşvet ve Yolsuzlukla Mücadele</td>
+              <td>Güvenle Hareket (%65)</td>
+              <td>100 dk</td>
+            </tr>
+            <tr>
+              <td><code>24ENC4373</code></td>
+              <td>Yeni Müşteri 'Dijital Kalp'</td>
+              <td>Müşteriyle Başlarız (%50)</td>
+              <td>41 dk</td>
+            </tr>
+            <tr>
+              <td><code>24ENC4398</code></td>
+              <td>A'dan Z'ye Power BI</td>
+              <td>İnsanımızla Büyürüz (%50)</td>
+              <td>287 dk</td>
+            </tr>
+            <tr>
+              <td><code>24ENC4410</code></td>
+              <td>Üretken Yapay Zeka ile Müşteri Deneyimini Yeniden Tasarlamak</td>
+              <td>Müşteriyle Başlarız (%50)</td>
+              <td>27 dk</td>
+            </tr>
+            <tr>
+              <td><code>24ENC4414</code></td>
+              <td>Yapay Zekayı Uygulamak İçin Analitik ve Eleştirel Düşünceden Yararlanmak</td>
+              <td>Cesaret ve Sonuç (%55)</td>
+              <td>22 dk</td>
+            </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="footer-note">
+    <span>Tam veri seti (62 İç + 20 İnovatif + 748 Enocta + 10 Departman + Canlı ROI Formülleri): Aydinli_Akademi_2027_Master_Katalog_ve_Matris.xlsx</span>
+    <span>Aydınlı Akademi • 2027</span>
+  </div>
+</div>
+
+</body>
+</html>
