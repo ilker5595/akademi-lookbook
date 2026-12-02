@@ -13,6 +13,7 @@ const ENOCTA_KATALOG_YOLU =
   "/Users/ilkererdogan/.gemini/antigravity/brain/d841c8d6-4847-4a98-b831-650589bafe64/.user_uploaded/media_1796214732644_d88ca361.xlsx";
 
 const ENOCTA_PORTAL_BASE = "https://akademi.aydinli.com.tr/aydinliakademi/eep/main/";
+const FRAGMAN_HTTPS_BASE = "https://ilker5595.github.io/akademi-lookbook/fragman-sunumlar/";
 
 const YETKINLIK_KISA: Record<keyof YetkinlikAgirlik, string> = {
   y1: "YET-01 Müşteriyle Başlarız",
@@ -200,15 +201,18 @@ function sayfaBicimlendir(
     for (let c = 1; c <= widths.length; c++) {
       const cell = row.getCell(c);
       const val = cell.value;
-      const isFormulaHyperlink =
-        typeof val === "object" && val !== null && "formula" in val && String((val as { formula?: string }).formula).includes("HYPERLINK");
+      const isHyperlink =
+        typeof val === "object" &&
+        val !== null &&
+        (("hyperlink" in val) ||
+          ("formula" in val && String((val as { formula?: string }).formula).includes("HYPERLINK")));
 
       cell.font = {
         name: "Calibri",
         size: 10,
         bold: c <= 2,
-        color: { argb: isFormulaHyperlink ? "FF0284C7" : "FF1E293B" },
-        underline: isFormulaHyperlink,
+        color: { argb: isHyperlink ? "FF0284C7" : "FF1E293B" },
+        underline: isHyperlink,
       };
       cell.fill = {
         type: "pattern",
@@ -470,8 +474,8 @@ async function main() {
       e.kategori,
       e.globalBaslik,
       e.kaynakKurum,
-      { formula: `HYPERLINK("${e.kaynakUrl}","Global Kaynağı Aç ↗")`, result: "Global Kaynağı Aç ↗" },
-      { formula: `HYPERLINK("fragman-sunumlar/${e.dosyaAdi}","▶ Fragman Sunumu Aç (PPTX)")`, result: "▶ Fragman Sunumu Aç (PPTX)" },
+      { text: "Global Kaynağı Aç ↗", hyperlink: e.kaynakUrl },
+      { text: "▶ Fragman Sunumu Aç (PPTX)", hyperlink: `${FRAGMAN_HTTPS_BASE}${e.dosyaAdi}` },
       e.hedefKitle,
       `${e.sure}\n${e.format}`,
       e.moduller.join("\n"),
@@ -576,7 +580,7 @@ async function main() {
       e._s === 0 ? "Önerilen" : "Aktif",
       "", // R sütunu: Aydınlı Activity ID girilince S sütunu otomatik ?activity=<ID> linki üretir!
       "", // formül aşağıda set edilecek
-      { formula: `HYPERLINK("${katalogUrl}","Katalog Detayı ↗")`, result: "Katalog Detayı ↗" },
+      { text: "Katalog Detayı ↗", hyperlink: katalogUrl },
     ]);
     const r = row.number;
     ws3.getCell(`S${r}`).value = {
