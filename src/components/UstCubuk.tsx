@@ -1,6 +1,12 @@
+import { useEffect, useState } from 'react';
 import { MARKA } from '../config.ts';
 import type { Rota } from '../router.ts';
 import type { KullaniciDurumu } from '../state.ts';
+
+interface BeforeInstallPromptEvent extends Event {
+  prompt: () => Promise<void>;
+  userChoice: Promise<{ outcome: 'accepted' | 'dismissed' }>;
+}
 
 interface Props {
   ornek: boolean;
@@ -9,6 +15,27 @@ interface Props {
 }
 
 export function UstCubuk({ ornek, rota, durum }: Props) {
+  const [yuklemeOlayi, setYuklemeOlayi] =
+    useState<BeforeInstallPromptEvent | null>(null);
+
+  useEffect(() => {
+    const dinle = (ev: Event) => {
+      ev.preventDefault();
+      setYuklemeOlayi(ev as BeforeInstallPromptEvent);
+    };
+    window.addEventListener('beforeinstallprompt', dinle);
+    return () => window.removeEventListener('beforeinstallprompt', dinle);
+  }, []);
+
+  async function uygulamayiYukle() {
+    if (!yuklemeOlayi) return;
+    await yuklemeOlayi.prompt();
+    const sonuc = await yuklemeOlayi.userChoice;
+    if (sonuc.outcome === 'accepted') {
+      setYuklemeOlayi(null);
+    }
+  }
+
   const kiyaslaHref =
     durum.kiyasla.length > 0
       ? `#/kiyasla?e=${durum.kiyasla.join(',')}`
@@ -93,6 +120,15 @@ export function UstCubuk({ ornek, rota, durum }: Props) {
             >
               Basılı Lookbook (A4 + QR)
             </a>
+            {yuklemeOlayi && (
+              <button
+                type="button"
+                className="dugme dugme-vurgu dugme-kucuk"
+                onClick={uygulamayiYukle}
+              >
+                Masaüstüne yükle
+              </button>
+            )}
           </div>
         </div>
       </div>

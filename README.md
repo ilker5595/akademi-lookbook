@@ -47,6 +47,15 @@ Tarayıcıda `http://localhost:5173/` adresini açın. Grist bağlantısı (`.en
 
 ---
 
+## Masaüstü ve Mobil Uygulama Olarak Yükleme (PWA)
+
+Lookbook, kurulum dosyası (`.exe` / `.dmg`) gerektirmeden **masaüstü ve mobil uygulama** gibi yüklenebilir:
+- **Windows (Edge / Chrome):** Siteyi açın → üst şeritteki **Masaüstüne yükle** düğmesine (veya adres çubuğundaki yükle simgesine) tıklayın. Başlat menüsüne ve görev çubuğuna kendi ikonuyla yerleşir, ayrı pencerede açılır.
+- **macOS (Chrome / Edge / Safari):** Chrome/Edge'de **Masaüstüne yükle** veya Safari'de **Dosya → Dock'a Ekle**.
+- **Telefon (iOS / Android):** Paylaş / Menü → **Ana Ekrana Ekle**.
+
+---
+
 ## İlgili Rehberler
 - [docs/KURULUM.md](docs/KURULUM.md) — Grist'te tabloları kurma, CSV şablonlarını yükleme ve API anahtarı alma.
 - [docs/AKISLAR.md](docs/AKISLAR.md) — Activepieces veya Teams Workflows ile talep onayı, grup uyarısı, hatırlatma ve haftalık özet akışları (+ CORS notları).
