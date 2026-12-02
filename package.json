@@ -6,6 +6,7 @@
   "scripts": {
     "veri": "tsx scripts/veri-hazirla.ts",
     "dogrula": "tsx scripts/veri-hazirla.ts --sadece-dogrula",
+    "csv-aktar": "tsx scripts/csv-ice-aktar.ts",
     "dev": "npm run veri && vite",
     "build": "npm run veri && tsc -b && vite build",
     "test": "vitest run"

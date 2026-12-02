@@ -1,101 +1,277 @@
 import { useEffect, useState } from 'react';
-import { MARKA, SEZON_ADI } from './config.ts';
+import { UstCubuk } from './components/UstCubuk.tsx';
+import { indeksleKatalog } from './data/validate.ts';
+import { git, rotaAyristir, type Rota } from './router.ts';
+import { EgitimDetay } from './screens/EgitimDetay.tsx';
+import { Gardirop } from './screens/Gardirop.tsx';
+import { KapsulDetay } from './screens/KapsulDetay.tsx';
+import { Kiyasla } from './screens/Kiyasla.tsx';
+import { Koleksiyon } from './screens/Koleksiyon.tsx';
+import { Sepet } from './screens/Sepet.tsx';
+import { StilTesti } from './screens/StilTesti.tsx';
+import { Vitrin } from './screens/Vitrin.tsx';
+import {
+  TALEP_ASAMALARI,
+  durumKaydet,
+  durumYukle,
+  type KullaniciDurumu,
+  type TalepKaydi,
+} from './state.ts';
 import { temaUygula } from './tema.ts';
+import type { Katalog } from './types.ts';
 
-interface KatalogOzet {
-  ornek: boolean;
-  yetkinlikler: unknown[];
-  unvanlar: unknown[];
-  egitimler: unknown[];
-  kapsuller: unknown[];
-}
+type HamKatalogJson = Omit<
+  Katalog,
+  | 'yetkinlikByKod'
+  | 'unvanByKod'
+  | 'egitimById'
+  | 'eslesmeByEgitim'
+  | 'adimlarByKapsul'
+  | 'oturumByEgitim'
+>;
 
 export default function App() {
-  const [katalog, setKatalog] = useState<KatalogOzet | null>(null);
+  const [katalog, setKatalog] = useState<Katalog | null>(null);
   const [hata, setHata] = useState<string | null>(null);
+  const [rota, setRota] = useState<Rota>(() => rotaAyristir(window.location.hash));
+  const [durum, setDurum] = useState<KullaniciDurumu>(() => durumYukle());
 
   useEffect(() => {
     temaUygula();
     fetch('./data/catalog.json')
       .then((res) => {
         if (!res.ok) throw new Error(`Katalog yüklenemedi (${res.status})`);
-        return res.json() as Promise<KatalogOzet>;
+        return res.json() as Promise<HamKatalogJson>;
       })
-      .then(setKatalog)
+      .then((ham) => setKatalog(indeksleKatalog(ham)))
       .catch((err: unknown) => {
         setHata(err instanceof Error ? err.message : String(err));
       });
   }, []);
 
+  useEffect(() => {
+    const onHash = () => setRota(rotaAyristir(window.location.hash));
+    window.addEventListener('hashchange', onHash);
+    return () => window.removeEventListener('hashchange', onHash);
+  }, []);
+
+  function guncelle(fn: (onceki: KullaniciDurumu) => KullaniciDurumu) {
+    setDurum((onceki) => {
+      const yeni = fn(onceki);
+      durumKaydet(yeni);
+      return yeni;
+    });
+  }
+
+  function unvanSec(unvanKodu: string) {
+    const sonraki = katalog?.unvanByKod.get(unvanKodu)?.sonraki_unvan ?? '';
+    guncelle((d) => ({ ...d, unvanKodu, hedefUnvan: sonraki }));
+  }
+
+  function hedefSec(hedefUnvan: string) {
+    guncelle((d) => ({ ...d, hedefUnvan }));
+  }
+
+  function seviyeSec(yetkinlikKodu: string, seviye: number) {
+    guncelle((d) => ({
+      ...d,
+      mevcut: { ...d.mevcut, [yetkinlikKodu]: seviye },
+    }));
+  }
+
+  function testiTamamla() {
+    guncelle((d) => ({ ...d, stilTestiTamam: true }));
+    git('#/vitrin');
+  }
+
+  function sepetToggle(id: string) {
+    guncelle((d) => ({
+      ...d,
+      sepet: d.sepet.includes(id)
+        ? d.sepet.filter((x) => x !== id)
+        : [...d.sepet, id],
+    }));
+  }
+
+  function tumunuSepeteEkle(idler: string[]) {
+    guncelle((d) => ({
+      ...d,
+      sepet: Array.from(new Set([...d.sepet, ...idler])),
+    }));
+    git('#/sepet');
+  }
+
+  function favoriToggle(id: string) {
+    guncelle((d) => ({
+      ...d,
+      favoriler: d.favoriler.includes(id)
+        ? d.favoriler.filter((x) => x !== id)
+        : [...d.favoriler, id],
+    }));
+  }
+
+  function kiyaslaToggle(id: string) {
+    guncelle((d) => {
+      if (d.kiyasla.includes(id)) {
+        return { ...d, kiyasla: d.kiyasla.filter((x) => x !== id) };
+      }
+      if (d.kiyasla.length >= 3) return d;
+      return { ...d, kiyasla: [...d.kiyasla, id] };
+    });
+  }
+
+  function talepGonder(not: string) {
+    guncelle((d) => {
+      const zaman = new Date().toISOString();
+      const demoJson = {
+        tur: 'talep',
+        zaman,
+        egitim_idler: d.sepet,
+        kapsul_id: null,
+        unvan_kodu: d.unvanKodu,
+        hedef_unvan: d.hedefUnvan,
+        not,
+        stil_testi: d.mevcut,
+      };
+      const kayit: TalepKaydi = {
+        id: 'TLP-' + Math.random().toString(36).slice(2, 7).toUpperCase(),
+        egitim_idler: d.sepet,
+        kapsul_id: null,
+        unvan_kodu: d.unvanKodu,
+        hedef_unvan: d.hedefUnvan,
+        not,
+        durum: TALEP_ASAMALARI[0],
+        zaman,
+        demoJson,
+      };
+      return {
+        ...d,
+        sepet: [],
+        talepler: [kayit, ...d.talepler],
+      };
+    });
+  }
+
+  function asamaIlerlet(talepId: string) {
+    guncelle((d) => {
+      let yeniTamamlananlar = d.tamamlananlar;
+      const talepler = d.talepler.map((t) => {
+        if (t.id !== talepId) return t;
+        const idx = TALEP_ASAMALARI.indexOf(t.durum);
+        if (idx < 0 || idx >= TALEP_ASAMALARI.length - 1) return t;
+        const sonraki = TALEP_ASAMALARI[idx + 1];
+        if (sonraki === 'Tamamlandı') {
+          yeniTamamlananlar = Array.from(
+            new Set([...yeniTamamlananlar, ...t.egitim_idler])
+          );
+        }
+        return { ...t, durum: sonraki };
+      });
+      return { ...d, talepler, tamamlananlar: yeniTamamlananlar };
+    });
+  }
+
+  if (hata) {
+    return (
+      <main className="sayfa">
+        <div className="serit serit-uyari">Hata: {hata}</div>
+      </main>
+    );
+  }
+
+  if (!katalog) {
+    return (
+      <main className="sayfa">
+        <p className="soluk">Katalog yükleniyor…</p>
+      </main>
+    );
+  }
+
   return (
-    <main
-      style={{
-        minHeight: '100vh',
-        backgroundColor: 'var(--renk-zemin, #ffffff)',
-        color: 'var(--renk-metin, #161513)',
-        fontFamily:
-          '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif',
-        padding: '32px 20px',
-      }}
-    >
-      <div style={{ maxWidth: 720, margin: '0 auto' }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-          <span
-            style={{
-              fontSize: 12,
-              fontWeight: 700,
-              letterSpacing: '0.1em',
-              textTransform: 'uppercase',
-              color: 'var(--renk-vurgu, #7a441f)',
-            }}
-          >
-            {SEZON_ADI}
-          </span>
-          {katalog?.ornek && (
-            <span
-              style={{
-                fontSize: 11,
-                fontWeight: 700,
-                padding: '2px 8px',
-                borderRadius: 999,
-                backgroundColor: 'var(--renk-vurgu-zemin, #f6ede4)',
-                color: 'var(--renk-vurgu, #7a441f)',
-                border: '1px solid var(--renk-cizgi, #dfd8ce)',
-              }}
-            >
-              ÖRNEK VERİ
-            </span>
-          )}
-        </div>
-
-        <h1 style={{ fontFamily: 'Georgia, serif', fontWeight: 500, marginTop: 8 }}>
-          {MARKA.ad}
-        </h1>
-
-        {hata && <p style={{ color: '#8b2b1d' }}>Hata: {hata}</p>}
-
-        {katalog && (
-          <section
-            style={{
-              marginTop: 20,
-              padding: 20,
-              borderRadius: 12,
-              border: '1px solid var(--renk-cizgi, #dfd8ce)',
-            }}
-          >
-            <p style={{ margin: 0, color: 'var(--renk-ikincil-metin, #524d47)' }}>
-              Katalog yüklendi: <strong>{katalog.yetkinlikler.length}</strong> yetkinlik,{' '}
-              <strong>{katalog.unvanlar.length}</strong> unvan,{' '}
-              <strong>{katalog.egitimler.length}</strong> eğitim,{' '}
-              <strong>{katalog.kapsuller.length}</strong> kapsül.
-            </p>
-            <p style={{ margin: '12px 0 0', fontSize: 14 }}>
-              Faz 1 (iskelet, veri modeli, doğrulama ve öneri motoru) tamamlandı.
-              Faz 2&apos;de ekranlar gelecek.
-            </p>
-          </section>
+    <>
+      <UstCubuk ornek={katalog.ornek} rota={rota} durum={durum} />
+      <main id="ana-icerik" className="sayfa">
+        {rota.sayfa === 'giris' && (
+          <StilTesti
+            katalog={katalog}
+            durum={durum}
+            onUnvanSec={unvanSec}
+            onHedefSec={hedefSec}
+            onSeviyeSec={seviyeSec}
+            onTamamla={testiTamamla}
+          />
         )}
-      </div>
-    </main>
+
+        {rota.sayfa === 'vitrin' && (
+          <Vitrin
+            katalog={katalog}
+            durum={durum}
+            hamHash={rota.hamHash}
+            onSepetToggle={sepetToggle}
+            onKiyaslaToggle={kiyaslaToggle}
+          />
+        )}
+
+        {rota.sayfa === 'kapsul' && (
+          <KapsulDetay
+            katalog={katalog}
+            kapsulId={rota.id}
+            durum={durum}
+            onSepetToggle={sepetToggle}
+            onKiyaslaToggle={kiyaslaToggle}
+            onTumunuSepeteEkle={tumunuSepeteEkle}
+          />
+        )}
+
+        {rota.sayfa === 'egitim' && (
+          <EgitimDetay
+            katalog={katalog}
+            egitimId={rota.id}
+            durum={durum}
+            onSepetToggle={sepetToggle}
+            onKiyaslaToggle={kiyaslaToggle}
+            onFavoriToggle={favoriToggle}
+          />
+        )}
+
+        {rota.sayfa === 'kiyasla' && (
+          <Kiyasla
+            katalog={katalog}
+            durum={durum}
+            hamHash={rota.hamHash}
+            onSepetToggle={sepetToggle}
+            onKiyaslaToggle={kiyaslaToggle}
+          />
+        )}
+
+        {rota.sayfa === 'koleksiyon' && (
+          <Koleksiyon
+            katalog={katalog}
+            durum={durum}
+            onSepetToggle={sepetToggle}
+            onKiyaslaToggle={kiyaslaToggle}
+          />
+        )}
+
+        {rota.sayfa === 'sepet' && (
+          <Sepet
+            katalog={katalog}
+            durum={durum}
+            onSepettenCikar={sepetToggle}
+            onTalepGonder={talepGonder}
+            onAsamaIlerlet={asamaIlerlet}
+          />
+        )}
+
+        {rota.sayfa === 'gardirop' && (
+          <Gardirop
+            katalog={katalog}
+            durum={durum}
+            onSepetToggle={sepetToggle}
+            onKiyaslaToggle={kiyaslaToggle}
+          />
+        )}
+      </main>
+    </>
   );
 }
