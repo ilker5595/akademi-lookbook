@@ -1,6 +1,8 @@
 name: Gece Katalog Güncelleme ve GitHub Pages Yayını
 
 on:
+  push:
+    branches: [main]
   schedule:
     # Her gece 03:00 (Europe/Istanbul, UTC+3 -> UTC 00:00)
     - cron: '0 0 * * *'
