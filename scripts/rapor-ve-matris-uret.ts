@@ -1639,7 +1639,9 @@ async function main() {
   console.log(`   ✓ Web Excel kataloğu güncellendi (${webTumSatirlar.length} eğitim): ${WEB_EXCEL_YOLU}`);
 }
 
-main().catch((err) => {
-  console.error(err);
-  process.exit(1);
-});
+if (process.argv[1] && process.argv[1].endsWith("rapor-ve-matris-uret.ts")) {
+  main().catch((err) => {
+    console.error(err);
+    process.exit(1);
+  });
+}
