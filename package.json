@@ -4,7 +4,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "veri": "tsx scripts/veri-hazirla.ts",
+    "veri": "tsx scripts/fetch-grist.ts",
     "dogrula": "tsx scripts/veri-hazirla.ts --sadece-dogrula",
     "csv-aktar": "tsx scripts/csv-ice-aktar.ts",
     "gomme": "tsx scripts/build-embeddings.ts",

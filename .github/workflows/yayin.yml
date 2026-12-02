@@ -1,0 +1,61 @@
+name: Gece Katalog Güncelleme ve GitHub Pages Yayını
+
+on:
+  schedule:
+    # Her gece 03:00 (Europe/Istanbul, UTC+3 -> UTC 00:00)
+    - cron: '0 0 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  derle-ve-yayinla:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Depoyu indir
+        uses: actions/checkout@v4
+
+      - name: Node.js kur
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Bağımlılıkları yükle
+        run: npm ci
+
+      - name: Grist'ten katalog çek (yoksa örnek veriyle devam eder)
+        env:
+          GRIST_URL: ${{ secrets.GRIST_URL }}
+          GRIST_DOC_ID: ${{ secrets.GRIST_DOC_ID }}
+          GRIST_API_KEY: ${{ secrets.GRIST_API_KEY }}
+        run: npm run veri
+
+      - name: Birim testlerini çalıştır
+        run: npm test
+
+      - name: Gömme vektörlerini üret ve statik siteyi derle
+        env:
+          GRIST_URL: ${{ secrets.GRIST_URL }}
+          GRIST_DOC_ID: ${{ secrets.GRIST_DOC_ID }}
+          GRIST_API_KEY: ${{ secrets.GRIST_API_KEY }}
+        run: npm run build
+
+      - name: GitHub Pages yapıtını yükle
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+
+      - name: GitHub Pages'e yayınla
+        id: deployment
+        uses: actions/deploy-pages@v4
