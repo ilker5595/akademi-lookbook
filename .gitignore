@@ -2,5 +2,6 @@ node_modules
 dist
 public/data/catalog.json
 public/data/embeddings.json
+public/data/excel-katalog.json
 .env
 public/models

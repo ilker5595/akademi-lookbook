@@ -1,324 +1,263 @@
-import { useCallback, useEffect, useState } from 'react';
-import { UstCubuk } from './components/UstCubuk.tsx';
-import { indeksleKatalog } from './data/validate.ts';
-import { sinyalGonderici } from './engine/sinyalGonderici.ts';
-import { git, rotaAyristir, type Rota } from './router.ts';
-import { AkademiDemo } from './screens/AkademiDemo.tsx';
-import { BasiliLookbook } from './screens/BasiliLookbook.tsx';
-import { EgitimDetay } from './screens/EgitimDetay.tsx';
-import { Gardirop } from './screens/Gardirop.tsx';
-import { KapsulDetay } from './screens/KapsulDetay.tsx';
-import { Kiyasla } from './screens/Kiyasla.tsx';
-import { Koleksiyon } from './screens/Koleksiyon.tsx';
-import { Sepet } from './screens/Sepet.tsx';
-import { StilTesti } from './screens/StilTesti.tsx';
-import { Vitrin } from './screens/Vitrin.tsx';
-import { YoneticiDemo } from './screens/YoneticiDemo.tsx';
+import { useEffect, useState } from 'react';
+import { MARKA } from './config.ts';
+import type { ExcelKatalogCiktisi } from './data/excelOku.ts';
+import { AkademiEkrani } from './portal/AkademiEkrani.tsx';
+import { ExcelEntegrasyonEkrani } from './portal/ExcelEntegrasyonEkrani.tsx';
+import { KatalogEkrani } from './portal/KatalogEkrani.tsx';
+import { YoneticiTalepEkrani } from './portal/YoneticiTalepEkrani.tsx';
 import {
-  TALEP_ASAMALARI,
-  durumKaydet,
-  durumYukle,
-  type KullaniciDurumu,
-  type SinyalOlayi,
-  type TalepKaydi,
-} from './state.ts';
-import { temaUygula } from './tema.ts';
-import type { Katalog } from './types.ts';
+  portalKaydet,
+  portalYukle,
+  type AkademiSinifi,
+  type EgitimTalebi,
+  type PortalDurumu,
+} from './portalState.ts';
 
-type HamKatalogJson = Omit<
-  Katalog,
-  | 'yetkinlikByKod'
-  | 'unvanByKod'
-  | 'egitimById'
-  | 'eslesmeByEgitim'
-  | 'adimlarByKapsul'
-  | 'oturumByEgitim'
->;
+type Sekme = 'katalog' | 'yonetici' | 'akademi' | 'excel';
+
+interface BeforeInstallPromptEvent extends Event {
+  prompt: () => Promise<void>;
+  userChoice: Promise<{ outcome: 'accepted' | 'dismissed' }>;
+}
+
+function sekmeAl(hash: string): Sekme {
+  const temiz = (hash || '').replace(/^#\/?/, '').split('?')[0];
+  if (temiz === 'yonetici') return 'yonetici';
+  if (temiz === 'akademi') return 'akademi';
+  if (temiz === 'excel') return 'excel';
+  return 'katalog';
+}
 
 export default function App() {
-  const [katalog, setKatalog] = useState<Katalog | null>(null);
+  const [katalog, setKatalog] = useState<ExcelKatalogCiktisi | null>(null);
   const [hata, setHata] = useState<string | null>(null);
-  const [rota, setRota] = useState<Rota>(() => rotaAyristir(window.location.hash));
-  const [durum, setDurum] = useState<KullaniciDurumu>(() => durumYukle());
+  const [sekme, setSekme] = useState<Sekme>(() => sekmeAl(window.location.hash));
+  const [portal, setPortal] = useState<PortalDurumu>(() => portalYukle());
+  const [yuklemeOlayi, setYuklemeOlayi] =
+    useState<BeforeInstallPromptEvent | null>(null);
+
+  const gomuluMod = new URLSearchParams(window.location.search).get('gomulu') === '1';
 
   useEffect(() => {
-    temaUygula();
-    fetch('./data/catalog.json')
+    fetch('./data/excel-katalog.json')
       .then((res) => {
         if (!res.ok) throw new Error(`Katalog yüklenemedi (${res.status})`);
-        return res.json() as Promise<HamKatalogJson>;
+        return res.json() as Promise<ExcelKatalogCiktisi>;
       })
-      .then((ham) => setKatalog(indeksleKatalog(ham)))
+      .then(setKatalog)
       .catch((err: unknown) => {
         setHata(err instanceof Error ? err.message : String(err));
       });
   }, []);
 
   useEffect(() => {
-    const onHash = () => setRota(rotaAyristir(window.location.hash));
+    const onHash = () => setSekme(sekmeAl(window.location.hash));
     window.addEventListener('hashchange', onHash);
     return () => window.removeEventListener('hashchange', onHash);
   }, []);
 
-  const guncelle = useCallback(
-    (fn: (onceki: KullaniciDurumu) => KullaniciDurumu) => {
-      setDurum((onceki) => {
-        const yeni = fn(onceki);
-        durumKaydet(yeni);
-        return yeni;
-      });
-    },
-    []
-  );
-
-  const sinyalKaydet = useCallback(
-    (olay: SinyalOlayi, deger: string) => {
-      const kayit = {
-        olay,
-        zaman: new Date().toISOString(),
-        unvan_kodu: durum.unvanKodu,
-        deger,
-      };
-      sinyalGonderici.ekle(kayit);
-      guncelle((d) => ({
-        ...d,
-        sinyaller: [kayit, ...d.sinyaller.slice(0, 199)],
-      }));
-    },
-    [durum.unvanKodu, guncelle]
-  );
-
   useEffect(() => {
-    if (rota.sayfa === 'kapsul') {
-      sinyalKaydet('kapsul_acildi', rota.id);
-    }
-  }, [rota, sinyalKaydet]);
+    const dinle = (ev: Event) => {
+      ev.preventDefault();
+      setYuklemeOlayi(ev as BeforeInstallPromptEvent);
+    };
+    window.addEventListener('beforeinstallprompt', dinle);
+    return () => window.removeEventListener('beforeinstallprompt', dinle);
+  }, []);
 
-  function unvanSec(unvanKodu: string) {
-    guncelle((d) => ({
-      ...d,
-      unvanKodu,
-      // Kullanıcının alttaki hedef seçimini habersizce değiştirme;
-      // yalnızca hedef rol mevcut rolle aynı olduysa sıfırla.
-      hedefUnvan: d.hedefUnvan === unvanKodu ? '' : d.hedefUnvan,
-    }));
+  function gitSekme(yeni: Sekme) {
+    setSekme(yeni);
+    window.location.hash = yeni === 'katalog' ? '#/' : `#/${yeni}`;
+    window.scrollTo({ top: 0 });
   }
 
-  function hedefSec(hedefUnvan: string) {
-    guncelle((d) => ({ ...d, hedefUnvan }));
-  }
-
-  function seviyeSec(yetkinlikKodu: string, seviye: number) {
-    guncelle((d) => ({
-      ...d,
-      mevcut: { ...d.mevcut, [yetkinlikKodu]: seviye },
-    }));
-  }
-
-  function testiTamamla() {
-    guncelle((d) => ({ ...d, stilTestiTamam: true }));
-    git('#/vitrin');
-  }
-
-  function sepetToggle(id: string) {
-    guncelle((d) => ({
-      ...d,
-      sepet: d.sepet.includes(id)
-        ? d.sepet.filter((x) => x !== id)
-        : [...d.sepet, id],
-    }));
-  }
-
-  function tumunuSepeteEkle(idler: string[]) {
-    guncelle((d) => ({
-      ...d,
-      sepet: Array.from(new Set([...d.sepet, ...idler])),
-    }));
-    git('#/sepet');
-  }
-
-  function favoriToggle(id: string) {
-    const eklenecek = !durum.favoriler.includes(id);
-    guncelle((d) => ({
-      ...d,
-      favoriler: eklenecek
-        ? [...d.favoriler, id]
-        : d.favoriler.filter((x) => x !== id),
-    }));
-    if (eklenecek) sinyalKaydet('favori', id);
-  }
-
-  function kiyaslaToggle(id: string) {
-    guncelle((d) => {
-      if (d.kiyasla.includes(id)) {
-        return { ...d, kiyasla: d.kiyasla.filter((x) => x !== id) };
-      }
-      if (d.kiyasla.length >= 3) return d;
-      return { ...d, kiyasla: [...d.kiyasla, id] };
+  function portalGuncelle(fn: (onceki: PortalDurumu) => PortalDurumu) {
+    setPortal((onceki) => {
+      const yeni = fn(onceki);
+      portalKaydet(yeni);
+      return yeni;
     });
   }
 
-  function talepGonder(not: string) {
-    guncelle((d) => {
-      const zaman = new Date().toISOString();
-      const demoJson = {
-        tur: 'talep',
-        zaman,
-        egitim_idler: d.sepet,
-        kapsul_id: null,
-        unvan_kodu: d.unvanKodu,
-        hedef_unvan: d.hedefUnvan,
-        not,
-        stil_testi: d.mevcut,
-      };
-      const kayit: TalepKaydi = {
-        id: 'TLP-' + Math.random().toString(36).slice(2, 7).toUpperCase(),
-        egitim_idler: d.sepet,
-        kapsul_id: null,
-        unvan_kodu: d.unvanKodu,
-        hedef_unvan: d.hedefUnvan,
-        not,
-        durum: TALEP_ASAMALARI[0],
-        zaman,
-        demoJson,
-      };
-      return {
-        ...d,
-        sepet: [],
-        talepler: [kayit, ...d.talepler],
-      };
-    });
+  function tekTalepOlustur(
+    yeni: Omit<EgitimTalebi, 'id' | 'tarih' | 'sinifId'>
+  ): EgitimTalebi {
+    const kayit: EgitimTalebi = {
+      ...yeni,
+      id: 'TLP-' + Math.floor(1000 + Math.random() * 9000),
+      tarih: new Date().toISOString(),
+      sinifId: null,
+    };
+    portalGuncelle((p) => ({
+      ...p,
+      talepler: [kayit, ...p.talepler],
+    }));
+    return kayit;
   }
 
-  function asamaIlerlet(talepId: string) {
-    guncelle((d) => {
-      let yeniTamamlananlar = d.tamamlananlar;
-      const talepler = d.talepler.map((t) => {
-        if (t.id !== talepId) return t;
-        const idx = TALEP_ASAMALARI.indexOf(t.durum);
-        if (idx < 0 || idx >= TALEP_ASAMALARI.length - 1) return t;
-        const sonraki = TALEP_ASAMALARI[idx + 1];
-        if (sonraki === 'Tamamlandı') {
-          yeniTamamlananlar = Array.from(
-            new Set([...yeniTamamlananlar, ...t.egitim_idler])
-          );
-        }
-        return { ...t, durum: sonraki };
-      });
-      return { ...d, talepler, tamamlananlar: yeniTamamlananlar };
-    });
+  function topluTalepOlustur(
+    liste: Array<Omit<EgitimTalebi, 'id' | 'tarih' | 'sinifId'>>
+  ) {
+    const simdi = new Date().toISOString();
+    const yeniKayitlar: EgitimTalebi[] = liste.map((item, i) => ({
+      ...item,
+      id: 'TLP-' + Math.floor(1000 + Math.random() * 8000 + i),
+      tarih: simdi,
+      sinifId: null,
+    }));
+    portalGuncelle((p) => ({
+      ...p,
+      talepler: [...yeniKayitlar, ...p.talepler],
+    }));
   }
 
-  if (hata) {
-    return (
-      <main className="sayfa">
-        <div className="serit serit-uyari">Hata: {hata}</div>
-      </main>
-    );
+  function talepOnayla(talepId: string) {
+    portalGuncelle((p) => ({
+      ...p,
+      talepler: p.talepler.map((t) =>
+        t.id === talepId ? { ...t, durum: 'Yönetici Onaylı' } : t
+      ),
+    }));
   }
 
-  if (!katalog) {
-    return (
-      <main className="sayfa">
-        <p className="soluk">Katalog yükleniyor…</p>
-      </main>
-    );
+  function sinifOlustur(sinif: Omit<AkademiSinifi, 'id' | 'olusturmaTarihi'>) {
+    const yeniSinif: AkademiSinifi = {
+      ...sinif,
+      id: 'SNF-' + Math.floor(100 + Math.random() * 900),
+      olusturmaTarihi: new Date().toISOString(),
+    };
+    const seciliSet = new Set(sinif.katilimciTalepIdleri);
+    portalGuncelle((p) => ({
+      siniflar: [yeniSinif, ...p.siniflar],
+      talepler: p.talepler.map((t) =>
+        seciliSet.has(t.id)
+          ? { ...t, durum: 'Sınıfa Atandı', sinifId: yeniSinif.id }
+          : t
+      ),
+    }));
   }
+
+  async function uygulamayiYukle() {
+    if (!yuklemeOlayi) return;
+    await yuklemeOlayi.prompt();
+    const sonuc = await yuklemeOlayi.userChoice;
+    if (sonuc.outcome === 'accepted') setYuklemeOlayi(null);
+  }
+
+  const bekleyenSayisi = portal.talepler.filter(
+    (t) => t.durum !== 'Sınıfa Atandı'
+  ).length;
 
   return (
     <>
-      <UstCubuk ornek={katalog.ornek} rota={rota} durum={durum} />
-      <main id="ana-icerik" className="sayfa">
-        {rota.sayfa === 'giris' && (
-          <StilTesti
+      {!gomuluMod && (
+        <header className="arsha-header">
+          <div className="arsha-header-inner">
+            <a
+              href="#/"
+              className="arsha-brand"
+              onClick={(e) => {
+                e.preventDefault();
+                gitSekme('katalog');
+              }}
+            >
+              <span className="arsha-logo-mark">AA</span>
+              <span className="arsha-brand-title">{MARKA.ad}</span>
+            </a>
+
+            <nav className="arsha-nav" aria-label="Ana menü">
+              <button
+                type="button"
+                className={`arsha-nav-btn ${sekme === 'katalog' ? 'active' : ''}`}
+                onClick={() => gitSekme('katalog')}
+              >
+                Eğitim Kataloğu
+              </button>
+              <button
+                type="button"
+                className={`arsha-nav-btn ${sekme === 'yonetici' ? 'active' : ''}`}
+                onClick={() => gitSekme('yonetici')}
+              >
+                Yönetici Talebi
+              </button>
+              <button
+                type="button"
+                className={`arsha-nav-btn ${sekme === 'akademi' ? 'active' : ''}`}
+                onClick={() => gitSekme('akademi')}
+              >
+                Akademi &amp; Sınıflar
+                {bekleyenSayisi > 0 && (
+                  <span className="arsha-pill-count">{bekleyenSayisi}</span>
+                )}
+              </button>
+              <button
+                type="button"
+                className={`arsha-nav-btn ${sekme === 'excel' ? 'active' : ''}`}
+                onClick={() => gitSekme('excel')}
+              >
+                Excel &amp; Entegrasyon
+              </button>
+              {yuklemeOlayi && (
+                <button
+                  type="button"
+                  className="btn btn-sm"
+                  onClick={uygulamayiYukle}
+                >
+                  Masaüstüne Yükle
+                </button>
+              )}
+            </nav>
+          </div>
+        </header>
+      )}
+
+      <main>
+        {hata && (
+          <section className="arsha-section">
+            <div className="arsha-container">
+              <div className="arsha-panel" style={{ color: '#8b1e1e' }}>
+                Hata: {hata}
+              </div>
+            </div>
+          </section>
+        )}
+
+        {!katalog && !hata && (
+          <section className="arsha-section">
+            <div className="arsha-container muted">Katalog yükleniyor…</div>
+          </section>
+        )}
+
+        {katalog && sekme === 'katalog' && (
+          <KatalogEkrani
             katalog={katalog}
-            durum={durum}
-            onUnvanSec={unvanSec}
-            onHedefSec={hedefSec}
-            onSeviyeSec={seviyeSec}
-            onTamamla={testiTamamla}
+            onTalepOlustur={tekTalepOlustur}
           />
         )}
 
-        {rota.sayfa === 'vitrin' && (
-          <Vitrin
+        {katalog && sekme === 'yonetici' && (
+          <YoneticiTalepEkrani
             katalog={katalog}
-            durum={durum}
-            hamHash={rota.hamHash}
-            onSepetToggle={sepetToggle}
-            onKiyaslaToggle={kiyaslaToggle}
-            onSinyalKaydet={sinyalKaydet}
+            onTopluTalepOlustur={topluTalepOlustur}
           />
         )}
 
-        {rota.sayfa === 'kapsul' && (
-          <KapsulDetay
-            katalog={katalog}
-            kapsulId={rota.id}
-            durum={durum}
-            onSepetToggle={sepetToggle}
-            onKiyaslaToggle={kiyaslaToggle}
-            onTumunuSepeteEkle={tumunuSepeteEkle}
+        {katalog && sekme === 'akademi' && (
+          <AkademiEkrani
+            portal={portal}
+            onTalepOnayla={talepOnayla}
+            onSinifOlustur={sinifOlustur}
           />
         )}
 
-        {rota.sayfa === 'egitim' && (
-          <EgitimDetay
+        {katalog && sekme === 'excel' && (
+          <ExcelEntegrasyonEkrani
             katalog={katalog}
-            egitimId={rota.id}
-            durum={durum}
-            onSepetToggle={sepetToggle}
-            onKiyaslaToggle={kiyaslaToggle}
-            onFavoriToggle={favoriToggle}
-            onTanitimIzle={(id) => sinyalKaydet('tanitim_izlendi', id)}
+            onYeniExcelYukle={(yeni) => {
+              setKatalog(yeni);
+            }}
           />
         )}
-
-        {rota.sayfa === 'kiyasla' && (
-          <Kiyasla
-            katalog={katalog}
-            durum={durum}
-            hamHash={rota.hamHash}
-            onSepetToggle={sepetToggle}
-            onKiyaslaToggle={kiyaslaToggle}
-          />
-        )}
-
-        {rota.sayfa === 'koleksiyon' && (
-          <Koleksiyon
-            katalog={katalog}
-            durum={durum}
-            onSepetToggle={sepetToggle}
-            onKiyaslaToggle={kiyaslaToggle}
-          />
-        )}
-
-        {rota.sayfa === 'sepet' && (
-          <Sepet
-            katalog={katalog}
-            durum={durum}
-            onSepettenCikar={sepetToggle}
-            onTalepGonder={talepGonder}
-            onAsamaIlerlet={asamaIlerlet}
-          />
-        )}
-
-        {rota.sayfa === 'gardirop' && (
-          <Gardirop
-            katalog={katalog}
-            durum={durum}
-            onSepetToggle={sepetToggle}
-            onKiyaslaToggle={kiyaslaToggle}
-          />
-        )}
-
-        {rota.sayfa === 'yonetici' && <YoneticiDemo katalog={katalog} />}
-
-        {rota.sayfa === 'akademi' && (
-          <AkademiDemo katalog={katalog} durum={durum} />
-        )}
-
-        {rota.sayfa === 'basili' && <BasiliLookbook katalog={katalog} />}
       </main>
     </>
   );
