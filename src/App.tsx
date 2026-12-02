@@ -95,8 +95,13 @@ export default function App() {
   }, [rota, sinyalKaydet]);
 
   function unvanSec(unvanKodu: string) {
-    const sonraki = katalog?.unvanByKod.get(unvanKodu)?.sonraki_unvan ?? '';
-    guncelle((d) => ({ ...d, unvanKodu, hedefUnvan: sonraki }));
+    guncelle((d) => ({
+      ...d,
+      unvanKodu,
+      // Kullanıcının alttaki hedef seçimini habersizce değiştirme;
+      // yalnızca hedef rol mevcut rolle aynı olduysa sıfırla.
+      hedefUnvan: d.hedefUnvan === unvanKodu ? '' : d.hedefUnvan,
+    }));
   }
 
   function hedefSec(hedefUnvan: string) {

@@ -132,7 +132,8 @@ textarea {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: 7px 12px;
+  height: 34px;
+  padding: 0 12px;
   border-radius: 999px;
   border: 1px solid var(--renk-cizgi);
   background: var(--renk-zemin);
@@ -446,18 +447,24 @@ textarea {
   text-align: left;
   padding: 12px 14px;
   border-radius: var(--yaricap-kucuk);
-  border: 1px solid var(--renk-cizgi);
+  border: 2px solid var(--renk-cizgi);
   background: var(--renk-yuzey);
   cursor: pointer;
   display: flex;
   flex-direction: column;
   gap: 2px;
+  transition: background-color 0.12s, border-color 0.12s;
 }
 
 .secim-kart[aria-pressed="true"] {
   background: var(--renk-metin);
   color: #ffffff;
   border-color: var(--renk-metin);
+}
+
+.secim-kart:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
 }
 
 .davranis-liste {
@@ -473,13 +480,14 @@ textarea {
   text-align: left;
   padding: 11px 13px;
   border-radius: var(--yaricap-kucuk);
-  border: 1px solid var(--renk-cizgi);
+  border: 2px solid var(--renk-cizgi);
   background: var(--renk-yuzey);
   cursor: pointer;
+  transition: background-color 0.12s, border-color 0.12s;
 }
 
 .davranis-secenek[aria-pressed="true"] {
-  border: 2px solid var(--renk-vurgu);
+  border-color: var(--renk-vurgu);
   background: var(--renk-vurgu-zemin);
 }
 

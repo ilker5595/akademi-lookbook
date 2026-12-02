@@ -22,6 +22,8 @@ export function StilTesti({
   const rolYetkinlikleri = katalog.rol_profilleri.filter(
     (rp) => rp.unvan_kodu === durum.unvanKodu
   );
+  const onerilenSonraki =
+    katalog.unvanByKod.get(durum.unvanKodu)?.sonraki_unvan ?? '';
 
   return (
     <div className="test-kutu">
@@ -77,25 +79,29 @@ export function StilTesti({
               Şimdilik bir üst unvan hedeflemiyorum
             </span>
           </button>
-          {katalog.unvanlar
-            .filter((u) => u.unvan_kodu !== durum.unvanKodu)
-            .map((u) => {
-              const secili = durum.hedefUnvan === u.unvan_kodu;
-              return (
-                <button
-                  key={u.unvan_kodu}
-                  type="button"
-                  className="secim-kart"
-                  aria-pressed={secili}
-                  onClick={() => onHedefSec(u.unvan_kodu)}
-                >
-                  <strong>{u.ad}</strong>
-                  <span className="kucuk" style={{ opacity: 0.8 }}>
-                    {u.tip === 'saha' ? 'Saha' : 'Merkez'} · Basamak {u.basamak}
-                  </span>
-                </button>
-              );
-            })}
+          {katalog.unvanlar.map((u) => {
+            const mevcutRol = u.unvan_kodu === durum.unvanKodu;
+            const secili = !mevcutRol && durum.hedefUnvan === u.unvan_kodu;
+            const onerilen = !mevcutRol && u.unvan_kodu === onerilenSonraki;
+            return (
+              <button
+                key={u.unvan_kodu}
+                type="button"
+                className="secim-kart"
+                disabled={mevcutRol}
+                aria-pressed={secili}
+                onClick={() => onHedefSec(u.unvan_kodu)}
+              >
+                <strong>
+                  {u.ad}
+                  {mevcutRol ? ' (Mevcut rolün)' : onerilen ? ' (Önerilen)' : ''}
+                </strong>
+                <span className="kucuk" style={{ opacity: 0.8 }}>
+                  {u.tip === 'saha' ? 'Saha' : 'Merkez'} · Basamak {u.basamak}
+                </span>
+              </button>
+            );
+          })}
         </div>
       </section>
 
@@ -112,7 +118,7 @@ export function StilTesti({
         {rolYetkinlikleri.map((rp) => {
           const yet = katalog.yetkinlikByKod.get(rp.yetkinlik_kodu);
           if (!yet) return null;
-          const mevcut = durum.mevcut[rp.yetkinlik_kodu] ?? 0;
+          const seciliSeviye = durum.mevcut[rp.yetkinlik_kodu];
 
           const secenekler: Array<{ seviye: number; etiket: string; metin: string }> = [
             { seviye: 0, etiket: 'Henüz değil', metin: 'Bu alanda henüz başlangıçtayım.' },
@@ -146,23 +152,26 @@ export function StilTesti({
               </div>
 
               <div className="davranis-liste">
-                {secenekler.map((s) => (
-                  <button
-                    key={s.seviye}
-                    type="button"
-                    className="davranis-secenek"
-                    aria-pressed={mevcut === s.seviye}
-                    onClick={() => onSeviyeSec(yet.kod, s.seviye)}
-                  >
-                    <span
-                      className={`etiket ${mevcut === s.seviye ? 'etiket-koyu' : ''}`}
-                      style={{ whiteSpace: 'nowrap' }}
+                {secenekler.map((s) => {
+                  const secili = seciliSeviye === s.seviye;
+                  return (
+                    <button
+                      key={s.seviye}
+                      type="button"
+                      className="davranis-secenek"
+                      aria-pressed={secili}
+                      onClick={() => onSeviyeSec(yet.kod, s.seviye)}
                     >
-                      {s.etiket}
-                    </span>
-                    <span className="kucuk">{s.metin}</span>
-                  </button>
-                ))}
+                      <span
+                        className={`etiket ${secili ? 'etiket-koyu' : ''}`}
+                        style={{ whiteSpace: 'nowrap' }}
+                      >
+                        {s.etiket}
+                      </span>
+                      <span className="kucuk">{s.metin}</span>
+                    </button>
+                  );
+                })}
               </div>
             </div>
           );

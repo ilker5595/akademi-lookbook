@@ -94,7 +94,7 @@ export function EgitimKarti({
             className={`dugme dugme-kucuk ${kiyaslamada ? 'dugme-vurgu' : 'dugme-ikincil'}`}
             onClick={() => onKiyaslaToggle(egitim.egitim_id)}
           >
-            {kiyaslamada ? 'Kıyaslamada' : 'Kıyasla'}
+            {kiyaslamada ? 'Kıyasla ✓' : 'Kıyasla'}
           </button>
           {tamamlandi ? (
             <span className="etiket etiket-ok">Tamamlandı</span>
