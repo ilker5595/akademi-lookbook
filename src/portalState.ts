@@ -175,6 +175,13 @@ export async function yoneticiOnayMailiTetikle(talep: EgitimTalebi): Promise<{
   const paket = {
     olay: 'yonetici_onay_maili',
     alici_eposta: talep.yoneticiEposta,
+    yonetici_eposta: talep.yoneticiEposta,
+    calisan_ad: talep.calisanAd,
+    calisan_eposta: talep.calisanEposta,
+    departman: talep.departman,
+    egitim_kod: talep.egitimKod,
+    egitim_ad: talep.egitimAd,
+    not: talep.not,
     konu: `Eğitim Onay Talebi: ${talep.egitimAd} — ${talep.calisanAd}`,
     mesaj: `${talep.calisanAd} (${talep.departman}), "${talep.egitimAd}" eğitimini talep etmektedir.`,
     onay_linki: onayLinki,
@@ -183,12 +190,23 @@ export async function yoneticiOnayMailiTetikle(talep: EgitimTalebi): Promise<{
 
   if (!DEMO_MODU && SEPET_WEBHOOK_URL) {
     try {
+      const appsScriptMi = SEPET_WEBHOOK_URL.includes('script.google.com');
       const res = await fetch(SEPET_WEBHOOK_URL, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        mode: appsScriptMi ? 'no-cors' : 'cors',
+        headers: {
+          'Content-Type': appsScriptMi
+            ? 'text/plain;charset=utf-8'
+            : 'application/json',
+        },
         body: JSON.stringify(paket),
       });
-      return { gonderildi: res.ok, mod: 'canli', onayLinki, paket };
+      return {
+        gonderildi: appsScriptMi ? true : res.ok,
+        mod: 'canli',
+        onayLinki,
+        paket,
+      };
     } catch {
       return { gonderildi: false, mod: 'canli', onayLinki, paket };
     }
@@ -212,22 +230,32 @@ export async function calisanSonucMailiTetikle(
   const kararMetni = karar === 'onay' ? 'ONAYLANDI' : 'REDDEDİLDİ';
   const paket = {
     olay: 'calisan_karar_maili',
+    tip: 'yonetici_karari',
     alici_eposta: talep.calisanEposta,
+    calisan_eposta: talep.calisanEposta,
+    calisan_ad: talep.calisanAd,
+    egitim_ad: talep.egitimAd,
     konu: `Eğitim Talebiniz ${kararMetni}: ${talep.egitimAd}`,
     mesaj: `Merhaba ${talep.calisanAd}, "${talep.egitimAd}" eğitim talebiniz yöneticiniz (${talep.yoneticiAd || talep.yoneticiEposta}) tarafından ${kararMetni}.${aciklama ? ` Yönetici açıklaması: "${aciklama}"` : ''}`,
-    karar,
+    karar: kararMetni,
     yonetici_aciklamasi: aciklama,
     talep_id: talep.id,
   };
 
   if (!DEMO_MODU && KARAR_WEBHOOK_URL) {
     try {
+      const appsScriptMi = KARAR_WEBHOOK_URL.includes('script.google.com');
       const res = await fetch(KARAR_WEBHOOK_URL, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        mode: appsScriptMi ? 'no-cors' : 'cors',
+        headers: {
+          'Content-Type': appsScriptMi
+            ? 'text/plain;charset=utf-8'
+            : 'application/json',
+        },
         body: JSON.stringify(paket),
       });
-      return { gonderildi: res.ok, mod: 'canli', paket };
+      return { gonderildi: appsScriptMi ? true : res.ok, mod: 'canli', paket };
     } catch {
       return { gonderildi: false, mod: 'canli', paket };
     }

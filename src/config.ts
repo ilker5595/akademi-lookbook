@@ -32,13 +32,15 @@ export const ARAMA_ESIGI = 0.84;
 export const MODEL_YEREL = false;
 
 /** Açıkken webhook'lara gerçek istek atılmaz, sistem e-posta önizlemesi gösterilir */
-export const DEMO_MODU = true;
+export const DEMO_MODU = false;
 
-/** Çalışan talep oluşturduğunda yöneticiye otomatik onay maili atacak Power Automate / Activepieces adresi */
-export const SEPET_WEBHOOK_URL = '';
+/** Çalışan talep oluşturduğunda yöneticiye otomatik onay maili atacak webhook adresi */
+export const SEPET_WEBHOOK_URL =
+  'https://script.google.com/macros/s/AKfycbxyJyZqERpr0g4LBYriJ4GnFac8iJl-AM7m9Z6g2iG8hZeYEOLFGzgg8OHB96nwWxMiEg/exec';
 
 /** Yönetici onay/red verdiğinde çalışana otomatik bildirim maili atacak webhook adresi */
-export const KARAR_WEBHOOK_URL = '';
+export const KARAR_WEBHOOK_URL =
+  'https://script.google.com/macros/s/AKfycbxyJyZqERpr0g4LBYriJ4GnFac8iJl-AM7m9Z6g2iG8hZeYEOLFGzgg8OHB96nwWxMiEg/exec';
 
 /** Anonim sinyallerin gönderileceği webhook adresi */
 export const SINYAL_WEBHOOK_URL = '';
