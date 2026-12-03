@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
+import { KURUMSAL_TALEP_FORM_URL } from '../config.ts';
 import { enoctaEgitimLinki } from '../integrations/enocta.ts';
 import {
   yoneticiOnayMailiTetikle,
@@ -604,12 +605,31 @@ export function VideoKatalogEkrani({
                 </div>
 
                 <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+                  <a
+                    href={KURUMSAL_TALEP_FORM_URL}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="btn btn-sm"
+                    onClick={() => {
+                      if (aktif) {
+                        navigator.clipboard?.writeText(`${aktif.kod} — ${aktif.ad}`);
+                      }
+                    }}
+                    title="Eğitim adı panoya kopyalanır ve gerçek Outlook maili gönderen kurumsal form açılır"
+                  >
+                    📧 Bu Eğitimi Talep Et (Gerçek Mail) ↗
+                  </a>
                   <button
                     type="button"
-                    className="btn btn-sm"
+                    className="btn btn-sm btn-outline"
+                    style={{
+                      background: 'rgba(255,255,255,0.08)',
+                      color: '#fff',
+                      borderColor: 'rgba(255,255,255,0.35)',
+                    }}
                     onClick={() => setTalepAcik((v) => !v)}
                   >
-                    ⚡ Bu Eğitimi Talep Et
+                    Hızlı Kayıt
                   </button>
                   <a
                     href={enoctaEgitimLinki()}

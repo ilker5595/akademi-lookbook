@@ -45,3 +45,7 @@ export const SINYAL_WEBHOOK_URL = '';
 
 /** Aydınlı Grup Açık Eğitimler / Etkinlik Portalı adresi */
 export const ACIK_EGITIMLER_URL = 'https://apps.aydinli.com.tr/event/index.php';
+
+/** Gerçek kurumsal Outlook maili gönderen Microsoft Forms + Power Automate talep formu */
+export const KURUMSAL_TALEP_FORM_URL =
+  'https://forms.cloud.microsoft/Pages/ResponsePage.aspx?id=mmMx7RvpKkOpB80e40evtfyGTa6zyIpIurywZ7JGbQJUN1RBVDNQQVo0OVRGQTQ3MVBUSDFISjVCOSQlQCNjPTEu';

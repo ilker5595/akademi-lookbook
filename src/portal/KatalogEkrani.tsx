@@ -1,5 +1,5 @@
 import { useMemo, useState, type FormEvent } from 'react';
-import { MARKA } from '../config.ts';
+import { KURUMSAL_TALEP_FORM_URL, MARKA } from '../config.ts';
 import type { ExcelEgitim, ExcelKatalogCiktisi } from '../data/excelOku.ts';
 import { asciiKatla } from '../engine/arama.ts';
 import { enoctaEgitimLinki } from '../integrations/enocta.ts';
@@ -509,8 +509,21 @@ export function KatalogEkrani({
 
                 <div
                   className="mt-2"
-                  style={{ display: 'flex', justifyContent: 'flex-end' }}
+                  style={{ display: 'flex', justifyContent: 'space-between', gap: 10, flexWrap: 'wrap' }}
                 >
+                  <a
+                    href={KURUMSAL_TALEP_FORM_URL}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="btn"
+                    onClick={() => {
+                      navigator.clipboard?.writeText(
+                        `${gonderimSonucu.talep.egitimKod} — ${gonderimSonucu.talep.egitimAd}`
+                      );
+                    }}
+                  >
+                    📧 Gerçek Outlook Maili İçin Kurumsal Formu Aç ↗
+                  </a>
                   <button
                     type="button"
                     className="btn btn-outline"
