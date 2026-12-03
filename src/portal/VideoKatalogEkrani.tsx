@@ -28,6 +28,42 @@ interface Props {
   onOnayEkraninaGit: (talepId: string) => void;
 }
 
+const TUM_GORSELLER = [
+  './video-gorseller/satis.jpg',
+  './video-gorseller/omnichannel.jpg',
+  './video-gorseller/yapay-zeka.jpg',
+  './video-gorseller/liderlik.jpg',
+];
+
+function kategoriGorselSirasi(kategori: string, ad: string): string[] {
+  const m = `${kategori} ${ad}`.toLocaleLowerCase('tr-TR');
+  if (m.includes('yapay zek') || m.includes('veri') || m.includes('analitik') || m.includes('excel')) {
+    return [
+      './video-gorseller/yapay-zeka.jpg',
+      './video-gorseller/omnichannel.jpg',
+      './video-gorseller/liderlik.jpg',
+      './video-gorseller/satis.jpg',
+    ];
+  }
+  if (m.includes('lider') || m.includes('iletişim') || m.includes('koçluk') || m.includes('duygusal') || m.includes('psikolojik') || m.includes('kuşağ')) {
+    return [
+      './video-gorseller/liderlik.jpg',
+      './video-gorseller/satis.jpg',
+      './video-gorseller/omnichannel.jpg',
+      './video-gorseller/yapay-zeka.jpg',
+    ];
+  }
+  if (m.includes('omni') || m.includes('dijital') || m.includes('sosyal')) {
+    return [
+      './video-gorseller/omnichannel.jpg',
+      './video-gorseller/satis.jpg',
+      './video-gorseller/yapay-zeka.jpg',
+      './video-gorseller/liderlik.jpg',
+    ];
+  }
+  return TUM_GORSELLER;
+}
+
 function cumlelereBol(metin: string): string[] {
   return metin
     .split(/(?<=[.!?])\s+/)
@@ -45,7 +81,9 @@ export function VideoKatalogEkrani({
   const [arama, setArama] = useState<string>('');
   const [oynuyor, setOynuyor] = useState<boolean>(true);
   const [sesAcik, setSesAcik] = useState<boolean>(false);
+  const [studyoSesiVar, setStudyoSesiVar] = useState<boolean>(false);
   const [gecenSn, setGecenSn] = useState<number>(0);
+  const [gercekSure, setGercekSure] = useState<number | null>(null);
 
   // Talep formu
   const [talepAcik, setTalepAcik] = useState(false);
@@ -91,52 +129,115 @@ export function VideoKatalogEkrani({
     [senaryolar, seciliKod, filtrelenen]
   );
 
+  const gorselSirasi = useMemo(
+    () => (aktif ? kategoriGorselSirasi(aktif.kategori, aktif.ad) : TUM_GORSELLER),
+    [aktif]
+  );
+
   const cumleler = useMemo(
     () => (aktif ? cumlelereBol(aktif.metin) : []),
     [aktif]
   );
-  const toplamSure = aktif ? Math.max(40, aktif.tahminiSureSn || 55) : 55;
+  const toplamSure = gercekSure ?? (aktif ? Math.max(40, aktif.tahminiSureSn || 55) : 55);
+  const ilerlemeYuzde = Math.min(100, (gecenSn / Math.max(1, toplamSure)) * 100);
   const aktifCumleIndex =
     cumleler.length > 0
       ? Math.min(
           cumleler.length - 1,
-          Math.floor((gecenSn / toplamSure) * cumleler.length)
+          Math.floor((gecenSn / Math.max(1, toplamSure)) * cumleler.length)
         )
       : 0;
+  const aktifGorselIndex = Math.min(
+    gorselSirasi.length - 1,
+    Math.floor((gecenSn / Math.max(1, toplamSure)) * gorselSirasi.length)
+  );
 
-  // Sahne değişince sıfırla ve varsa gerçek Elif mp3'ünü dene
+  // Sahne değişince ses dosyasını (./sesler/<KOD>.wav) kontrol et ve bağla
   useEffect(() => {
     setGecenSn(0);
+    setGercekSure(null);
+    setStudyoSesiVar(false);
     sonCumleRef.current = -1;
     setTalepAcik(false);
     setGonderimSonucu(null);
+
     if ('speechSynthesis' in window) window.speechSynthesis.cancel();
     if (audioRef.current) {
       audioRef.current.pause();
       audioRef.current = null;
     }
-    if (aktif && sesAcik) {
-      const audio = new Audio(`./sesler/${aktif.kod}.mp3`);
-      audioRef.current = audio;
-      audio.play().catch(() => {
-        // Gerçek Elif MP3 henüz yüklenmediyse Türkçe tarayıcı sesine düş
-        audioRef.current = null;
-      });
-    }
-  }, [aktif?.kod, sesAcik]);
 
-  // Zamanlayıcı & canlı altyazı
+    if (!aktif) return;
+    let iptal = false;
+    const audio = new Audio(`./sesler/${aktif.kod}.wav`);
+    audio.preload = 'metadata';
+
+    audio.addEventListener('loadedmetadata', () => {
+      if (iptal) return;
+      if (Number.isFinite(audio.duration) && audio.duration > 1) {
+        setGercekSure(Math.round(audio.duration));
+      }
+      setStudyoSesiVar(true);
+      audioRef.current = audio;
+      if (sesAcik && oynuyor) {
+        audio.play().catch(() => {});
+      }
+    });
+
+    audio.addEventListener('timeupdate', () => {
+      if (iptal) return;
+      setGecenSn(audio.currentTime);
+    });
+
+    audio.addEventListener('ended', () => {
+      if (iptal) return;
+      setOynuyor(false);
+    });
+
+    audio.addEventListener('error', () => {
+      if (iptal) return;
+      setStudyoSesiVar(false);
+      audioRef.current = null;
+    });
+
+    return () => {
+      iptal = true;
+      audio.pause();
+    };
+  }, [aktif?.kod]);
+
+  // Oynat/Duraklat ve Ses Aç/Kapat durumunu gerçek audio ile senkronla
+  useEffect(() => {
+    const audio = audioRef.current;
+    if (audio && studyoSesiVar) {
+      audio.muted = !sesAcik;
+      if (oynuyor && sesAcik) {
+        audio.play().catch(() => {});
+      } else {
+        audio.pause();
+      }
+      return;
+    }
+    if (!sesAcik && 'speechSynthesis' in window) {
+      window.speechSynthesis.cancel();
+    }
+  }, [oynuyor, sesAcik, studyoSesiVar]);
+
+  // Gerçek WAV oynarken zamanlayıcıyı audio yönetir; yoksa akıcı zamanlayıcı çalışır
   useEffect(() => {
     if (!oynuyor || !aktif) return;
+    if (studyoSesiVar && sesAcik && audioRef.current && !audioRef.current.paused) {
+      return;
+    }
     const t = window.setInterval(() => {
-      setGecenSn((prev) => (prev + 0.2 >= toplamSure ? 0 : prev + 0.2));
-    }, 200);
+      setGecenSn((prev) => (prev + 0.25 >= toplamSure ? 0 : prev + 0.25));
+    }, 250);
     return () => window.clearInterval(t);
-  }, [oynuyor, aktif, toplamSure]);
+  }, [oynuyor, aktif, toplamSure, studyoSesiVar, sesAcik]);
 
-  // Cümle değişince Elif MP3 yoksa Türkçe seslendirme
+  // Stüdyo WAV henüz yoksa ve kullanıcı sesi açtıysa yedek Türkçe okuma
   useEffect(() => {
-    if (!sesAcik || !oynuyor || audioRef.current) return;
+    if (!sesAcik || !oynuyor || studyoSesiVar) return;
     if (aktifCumleIndex !== sonCumleRef.current && cumleler[aktifCumleIndex]) {
       sonCumleRef.current = aktifCumleIndex;
       if ('speechSynthesis' in window) {
@@ -151,7 +252,14 @@ export function VideoKatalogEkrani({
         }
       }
     }
-  }, [aktifCumleIndex, cumleler, sesAcik, oynuyor]);
+  }, [aktifCumleIndex, cumleler, sesAcik, oynuyor, studyoSesiVar]);
+
+  function zamanaAtla(yeniSn: number) {
+    setGecenSn(yeniSn);
+    if (audioRef.current && studyoSesiVar) {
+      audioRef.current.currentTime = yeniSn;
+    }
+  }
 
   async function talepGonder(ev: FormEvent) {
     ev.preventDefault();
@@ -177,13 +285,25 @@ export function VideoKatalogEkrani({
     <section
       className="arsha-section"
       style={{
-        background: 'linear-gradient(180deg, #16233b 0%, #1f3354 100%)',
-        minHeight: '86vh',
-        paddingTop: 28,
+        background: 'linear-gradient(180deg, #132036 0%, #1c2f4f 100%)',
+        minHeight: '88vh',
+        paddingTop: 24,
         paddingBottom: 44,
         color: '#ffffff',
       }}
     >
+      <style>{`
+        @keyframes kenBurns {
+          0% { transform: scale(1.0) translate(0, 0); }
+          50% { transform: scale(1.08) translate(-1.5%, -1%); }
+          100% { transform: scale(1.0) translate(0, 0); }
+        }
+        @keyframes eqBar {
+          0%, 100% { height: 5px; }
+          50% { height: 16px; }
+        }
+      `}</style>
+
       <div className="arsha-container">
         <div
           style={{
@@ -192,7 +312,7 @@ export function VideoKatalogEkrani({
             alignItems: 'center',
             flexWrap: 'wrap',
             gap: 12,
-            marginBottom: 20,
+            marginBottom: 18,
           }}
         >
           <div>
@@ -207,188 +327,319 @@ export function VideoKatalogEkrani({
             >
               AYDINLI AKADEMİ • 1 DAKİKALIK İNTERAKTİF VİDEO ÖZETLERİ
             </div>
-            <h1 style={{ margin: '4px 0 0', fontSize: 24, color: '#ffffff' }}>
+            <h1 style={{ margin: '4px 0 0', fontSize: 23, color: '#ffffff' }}>
               İnteraktif Video Katalog ({senaryolar.length} Eğitim)
             </h1>
           </div>
           <div style={{ fontSize: 12, color: '#cbd5e1' }}>
-            Herhangi bir eğitimi seç → 1 dakikalık özetini izle/dinle → Video içinden talep et
+            {studyoSesiVar
+              ? '🎙️ Bu eğitimde gerçek Gemini Stüdyo Sesi aktif'
+              : 'Eğitimi seç → 1 dakikalık görselli özeti izle → Video içinden talep et'}
           </div>
         </div>
 
         <div
           style={{
             display: 'grid',
-            gridTemplateColumns: 'minmax(0, 1.45fr) minmax(300px, 1fr)',
+            gridTemplateColumns: 'minmax(0, 1.55fr) minmax(290px, 1fr)',
             gap: 20,
             alignItems: 'start',
           }}
         >
-          {/* SOL: TEK MERKEZİ İNTERAKTİF VİDEO SAHNESİ */}
+          {/* SOL: SİNEMATİK GÖRSELLİ VİDEO OYNATICI */}
           <div
             style={{
-              background:
-                'radial-gradient(circle at 20% 20%, #2d4c7c 0%, #1b2c4a 55%, #0f172a 100%)',
+              background: '#0b1324',
               borderRadius: 16,
               border: '1px solid rgba(255,255,255,0.16)',
               overflow: 'hidden',
-              boxShadow: '0 20px 50px rgba(0,0,0,0.35)',
+              boxShadow: '0 22px 55px rgba(0,0,0,0.45)',
             }}
           >
-            {/* İlerleme Çubuğu */}
-            <div style={{ height: 5, background: 'rgba(255,255,255,0.15)' }}>
-              <div
-                style={{
-                  height: '100%',
-                  width: `${Math.min(100, (gecenSn / toplamSure) * 100)}%`,
-                  background: '#47b2e4',
-                  transition: 'width 0.2s linear',
-                }}
-              />
-            </div>
-
-            {/* Üst Kontroller */}
+            {/* 16:9 Sinematik Video Ekranı */}
             <div
               style={{
+                position: 'relative',
+                aspectRatio: '16 / 9',
+                minHeight: 330,
+                overflow: 'hidden',
                 display: 'flex',
+                flexDirection: 'column',
                 justifyContent: 'space-between',
-                alignItems: 'center',
-                padding: '14px 20px',
-                borderBottom: '1px solid rgba(255,255,255,0.08)',
-                gap: 10,
-                flexWrap: 'wrap',
               }}
             >
-              <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
-                <span
-                  style={{
-                    background: 'rgba(71,178,228,0.22)',
-                    border: '1px solid rgba(71,178,228,0.5)',
-                    color: '#93daf8',
-                    padding: '3px 10px',
-                    borderRadius: 999,
-                    fontSize: 12,
-                    fontWeight: 700,
-                  }}
-                >
-                  {aktif?.kod ?? 'Yükleniyor'}
-                </span>
-                <span style={{ fontSize: 12, color: '#cbd5e1', fontFamily: 'monospace' }}>
-                  00:{String(Math.floor(gecenSn)).padStart(2, '0')} / 00:
-                  {String(toplamSure).padStart(2, '0')}
-                </span>
+              {/* Hareketli Görsel Arka Plan (Ken Burns) */}
+              <img
+                key={gorselSirasi[aktifGorselIndex]}
+                src={gorselSirasi[aktifGorselIndex]}
+                alt={aktif?.ad ?? 'Eğitim görseli'}
+                style={{
+                  position: 'absolute',
+                  inset: 0,
+                  width: '100%',
+                  height: '100%',
+                  objectFit: 'cover',
+                  animation: oynuyor ? 'kenBurns 14s ease-in-out infinite' : 'none',
+                  filter: 'brightness(0.58)',
+                  transition: 'opacity 0.6s ease',
+                }}
+              />
+
+              {/* Sinematik Karartma Katmanı */}
+              <div
+                style={{
+                  position: 'absolute',
+                  inset: 0,
+                  background:
+                    'linear-gradient(180deg, rgba(11,19,36,0.72) 0%, rgba(11,19,36,0.22) 40%, rgba(11,19,36,0.88) 100%)',
+                }}
+              />
+
+              {/* Üst Şerit: Kod + Stüdyo Sesi Rozeti + Sahne Noktaları */}
+              <div
+                style={{
+                  position: 'relative',
+                  zIndex: 2,
+                  display: 'flex',
+                  justifyContent: 'space-between',
+                  alignItems: 'center',
+                  padding: '14px 18px',
+                  gap: 10,
+                  flexWrap: 'wrap',
+                }}
+              >
+                <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
+                  <span
+                    style={{
+                      background: 'rgba(71,178,228,0.9)',
+                      color: '#0b1324',
+                      padding: '3px 10px',
+                      borderRadius: 999,
+                      fontSize: 12,
+                      fontWeight: 800,
+                    }}
+                  >
+                    {aktif?.kod ?? '...'}
+                  </span>
+                  <span
+                    style={{
+                      background: studyoSesiVar
+                        ? 'rgba(16,185,129,0.88)'
+                        : 'rgba(15,23,42,0.7)',
+                      border: '1px solid rgba(255,255,255,0.25)',
+                      color: '#fff',
+                      padding: '3px 10px',
+                      borderRadius: 999,
+                      fontSize: 11,
+                      fontWeight: 600,
+                    }}
+                  >
+                    {studyoSesiVar ? '🎙️ Stüdyo Sesi Hazır' : '🎬 1 Dk Eğitim Özeti'}
+                  </span>
+                </div>
+
+                {/* Sahne Göstergesi (4 Görsel Sahne) */}
+                <div style={{ display: 'flex', gap: 5, alignItems: 'center' }}>
+                  {gorselSirasi.map((_, i) => (
+                    <span
+                      key={i}
+                      style={{
+                        width: i === aktifGorselIndex ? 22 : 8,
+                        height: 5,
+                        borderRadius: 999,
+                        background:
+                          i === aktifGorselIndex ? '#47b2e4' : 'rgba(255,255,255,0.35)',
+                        transition: 'all 0.3s ease',
+                      }}
+                    />
+                  ))}
+                </div>
               </div>
 
-              <div style={{ display: 'flex', gap: 8 }}>
-                <button
-                  type="button"
-                  className="btn btn-sm"
-                  style={{ background: 'rgba(255,255,255,0.14)', color: '#fff' }}
-                  onClick={() => setOynuyor((p) => !p)}
-                >
-                  {oynuyor ? '⏸ Duraklat' : '▶ Oynat'}
-                </button>
-                <button
-                  type="button"
-                  className="btn btn-sm"
+              {/* Alt Şerit: Başlık + Canlı Altyazı */}
+              <div
+                style={{
+                  position: 'relative',
+                  zIndex: 2,
+                  padding: '0 22px 18px',
+                  display: 'flex',
+                  flexDirection: 'column',
+                  gap: 10,
+                }}
+              >
+                <div>
+                  <div
+                    style={{
+                      fontSize: 12,
+                      color: '#93daf8',
+                      fontWeight: 700,
+                      textShadow: '0 1px 4px rgba(0,0,0,0.6)',
+                    }}
+                  >
+                    {aktif?.kategori} • {aktif?.sure} • {aktif?.yetkinlik}
+                  </div>
+                  <h2
+                    style={{
+                      margin: '3px 0 0',
+                      fontSize: 22,
+                      lineHeight: 1.25,
+                      color: '#ffffff',
+                      textShadow: '0 2px 10px rgba(0,0,0,0.75)',
+                    }}
+                  >
+                    {aktif?.ad ?? 'Eğitim seçiniz…'}
+                  </h2>
+                </div>
+
+                <div
                   style={{
-                    background: sesAcik ? '#10b981' : 'rgba(255,255,255,0.14)',
-                    color: '#fff',
-                  }}
-                  onClick={() => {
-                    const yeni = !sesAcik;
-                    setSesAcik(yeni);
-                    if (!yeni && 'speechSynthesis' in window) {
-                      window.speechSynthesis.cancel();
-                    }
+                    background: 'rgba(8, 15, 30, 0.78)',
+                    backdropFilter: 'blur(6px)',
+                    border: '1px solid rgba(255,255,255,0.18)',
+                    borderRadius: 10,
+                    padding: '12px 16px',
+                    fontSize: 15,
+                    lineHeight: 1.5,
+                    color: '#f8fafc',
+                    minHeight: 68,
                   }}
                 >
-                  {sesAcik ? '🔊 Ses Açık' : '🔇 Sesi Aç'}
-                </button>
+                  “{cumleler[aktifCumleIndex] ?? aktif?.metin ?? ''}”
+                </div>
               </div>
             </div>
 
-            {/* Orta Sahne: Başlık + Canlı Altyazı */}
-            <div style={{ padding: '32px 28px', minHeight: 280, display: 'flex', flexDirection: 'column', justifyContent: 'space-between', gap: 22 }}>
-              <div>
-                <div style={{ fontSize: 12, color: '#93daf8', fontWeight: 600, marginBottom: 6 }}>
-                  {aktif?.kategori} • {aktif?.sure} • {aktif?.hedef}
-                </div>
-                <h2 style={{ margin: 0, fontSize: 24, lineHeight: 1.25, color: '#ffffff' }}>
-                  {aktif?.ad ?? 'Eğitim seçiniz…'}
-                </h2>
-                {aktif?.yetkinlik && (
-                  <div style={{ marginTop: 10 }}>
-                    <span
-                      style={{
-                        display: 'inline-block',
-                        fontSize: 12,
-                        padding: '4px 10px',
-                        borderRadius: 999,
-                        background: 'rgba(255,255,255,0.12)',
-                        color: '#e2e8f0',
-                      }}
-                    >
-                      🎯 {aktif.yetkinlik}
-                    </span>
-                  </div>
-                )}
+            {/* GERÇEK VİDEO KONTROL ÇUBUĞU (Tıklanabilir Scrubber + Ses Dalgası + Butonlar) */}
+            <div
+              style={{
+                padding: '12px 18px 16px',
+                background: '#111d33',
+                borderTop: '1px solid rgba(255,255,255,0.1)',
+                display: 'flex',
+                flexDirection: 'column',
+                gap: 12,
+              }}
+            >
+              {/* Tıklanıp İleri-Geri Sarılabilen Zaman Çubuğu */}
+              <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+                <span style={{ fontSize: 12, fontFamily: 'monospace', color: '#93daf8', minWidth: 42 }}>
+                  00:{String(Math.floor(gecenSn)).padStart(2, '0')}
+                </span>
+                <input
+                  type="range"
+                  min={0}
+                  max={toplamSure}
+                  step={0.5}
+                  value={Math.min(toplamSure, gecenSn)}
+                  onChange={(e) => zamanaAtla(Number(e.target.value))}
+                  aria-label="Video ilerleme çubuğu"
+                  style={{
+                    flex: 1,
+                    accentColor: '#47b2e4',
+                    cursor: 'pointer',
+                    height: 6,
+                  }}
+                />
+                <span style={{ fontSize: 12, fontFamily: 'monospace', color: '#cbd5e1', minWidth: 42 }}>
+                  00:{String(toplamSure).padStart(2, '0')}
+                </span>
               </div>
 
-              {/* Canlı Altyazı Kutusu */}
+              {/* Oynat / Ses / Talep / Enocta Butonları */}
               <div
                 style={{
-                  background: 'rgba(0,0,0,0.48)',
-                  border: '1px solid rgba(255,255,255,0.16)',
-                  borderRadius: 12,
-                  padding: '18px 20px',
-                  fontSize: 16,
-                  lineHeight: 1.55,
-                  color: '#f8fafc',
-                  minHeight: 96,
+                  display: 'flex',
+                  justifyContent: 'space-between',
+                  alignItems: 'center',
+                  flexWrap: 'wrap',
+                  gap: 10,
                 }}
               >
-                “{cumleler[aktifCumleIndex] ?? aktif?.metin ?? ''}”
+                <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
+                  <button
+                    type="button"
+                    className="btn btn-sm"
+                    style={{ background: '#47b2e4', color: '#0b1324', fontWeight: 700 }}
+                    onClick={() => setOynuyor((p) => !p)}
+                  >
+                    {oynuyor ? '⏸ Duraklat' : '▶ Oynat'}
+                  </button>
+                  <button
+                    type="button"
+                    className="btn btn-sm"
+                    style={{
+                      background: sesAcik ? '#10b981' : 'rgba(255,255,255,0.14)',
+                      color: '#fff',
+                    }}
+                    onClick={() => setSesAcik((v) => !v)}
+                  >
+                    {sesAcik ? '🔊 Ses Açık' : '🔇 Sesi Aç'}
+                  </button>
+
+                  {/* Canlı Ses Dalgası */}
+                  {oynuyor && (
+                    <div
+                      aria-hidden="true"
+                      style={{ display: 'flex', alignItems: 'end', gap: 3, height: 18, paddingLeft: 4 }}
+                    >
+                      {[0, 0.2, 0.4, 0.15].map((delay, idx) => (
+                        <span
+                          key={idx}
+                          style={{
+                            width: 3,
+                            borderRadius: 2,
+                            background: sesAcik ? '#10b981' : '#47b2e4',
+                            animation: `eqBar 0.8s ease-in-out ${delay}s infinite`,
+                          }}
+                        />
+                      ))}
+                    </div>
+                  )}
+                </div>
+
+                <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+                  <button
+                    type="button"
+                    className="btn btn-sm"
+                    onClick={() => setTalepAcik((v) => !v)}
+                  >
+                    ⚡ Bu Eğitimi Talep Et
+                  </button>
+                  <a
+                    href={enoctaEgitimLinki()}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="btn btn-sm btn-outline"
+                    style={{
+                      background: 'rgba(255,255,255,0.08)',
+                      color: '#fff',
+                      borderColor: 'rgba(255,255,255,0.35)',
+                    }}
+                  >
+                    📚 Enocta ↗
+                  </a>
+                  <button
+                    type="button"
+                    className="btn btn-sm btn-outline"
+                    style={{
+                      background: 'transparent',
+                      color: '#cbd5e1',
+                      borderColor: 'rgba(255,255,255,0.25)',
+                    }}
+                    onClick={() => {
+                      const idx = filtrelenen.findIndex((x) => x.kod === aktif?.kod);
+                      const sonraki = filtrelenen[(idx + 1) % Math.max(1, filtrelenen.length)];
+                      if (sonraki) setSeciliKod(sonraki.kod);
+                    }}
+                  >
+                    Sonraki ⏭
+                  </button>
+                </div>
               </div>
 
-              {/* Alt Aksiyon Butonları */}
-              <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
-                <button
-                  type="button"
-                  className="btn"
-                  onClick={() => setTalepAcik((v) => !v)}
-                >
-                  ⚡ Bu Eğitimi Talep Et
-                </button>
-                <a
-                  href={enoctaEgitimLinki()}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="btn btn-outline"
-                  style={{
-                    background: 'rgba(255,255,255,0.1)',
-                    color: '#fff',
-                    borderColor: 'rgba(255,255,255,0.4)',
-                  }}
-                >
-                  📚 Aydınlı Akademi (Enocta) ↗
-                </a>
-                <button
-                  type="button"
-                  className="btn btn-outline"
-                  style={{
-                    background: 'transparent',
-                    color: '#cbd5e1',
-                    borderColor: 'rgba(255,255,255,0.25)',
-                  }}
-                  onClick={() => {
-                    const idx = filtrelenen.findIndex((x) => x.kod === aktif?.kod);
-                    const sonraki = filtrelenen[(idx + 1) % Math.max(1, filtrelenen.length)];
-                    if (sonraki) setSeciliKod(sonraki.kod);
-                  }}
-                >
-                  Sonraki Eğitim ⏭
-                </button>
+              {/* İnce yüzde bilgi çizgisi */}
+              <div style={{ fontSize: 11, color: '#94a3b8' }}>
+                İlerleme: %{Math.round(ilerlemeYuzde)} • Sahne {aktifGorselIndex + 1}/{gorselSirasi.length}
               </div>
             </div>
 
@@ -396,7 +647,7 @@ export function VideoKatalogEkrani({
             {talepAcik && aktif && (
               <div
                 style={{
-                  padding: '18px 24px',
+                  padding: '18px 22px',
                   background: '#ffffff',
                   color: '#1e293b',
                   borderTop: '3px solid #47b2e4',
@@ -408,7 +659,7 @@ export function VideoKatalogEkrani({
                       ✓ Talep kaydı oluşturuldu ({gonderimSonucu.talep.id})
                     </strong>
                     <div style={{ fontSize: 13 }}>
-                      Yönetici onay bağlantısı hazırlandı. Onay ekranını test etmek için:
+                      Yönetici onay ekranını hemen görüntülemek için tıklayın:
                     </div>
                     <div>
                       <button
@@ -485,7 +736,7 @@ export function VideoKatalogEkrani({
               display: 'flex',
               flexDirection: 'column',
               gap: 10,
-              maxHeight: 560,
+              maxHeight: 590,
             }}
           >
             <input
@@ -548,7 +799,7 @@ export function VideoKatalogEkrani({
                         ? '1.5px solid #47b2e4'
                         : '1px solid rgba(255,255,255,0.1)',
                       background: isSelected
-                        ? 'rgba(71,178,228,0.2)'
+                        ? 'rgba(71,178,228,0.22)'
                         : 'rgba(255,255,255,0.04)',
                       color: '#fff',
                       cursor: 'pointer',
