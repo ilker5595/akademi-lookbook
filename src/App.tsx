@@ -4,6 +4,7 @@ import type { ExcelKatalogCiktisi } from './data/excelOku.ts';
 import { AcikEgitimlerEkrani } from './portal/AcikEgitimlerEkrani.tsx';
 import { AdminPaneli } from './portal/AdminPaneli.tsx';
 import { KatalogEkrani } from './portal/KatalogEkrani.tsx';
+import { VideoKatalogEkrani } from './portal/VideoKatalogEkrani.tsx';
 import { YoneticiOnayEkrani } from './portal/YoneticiOnayEkrani.tsx';
 import { YoneticiTalepEkrani } from './portal/YoneticiTalepEkrani.tsx';
 import {
@@ -16,6 +17,7 @@ import {
 
 type Rota =
   | { sayfa: 'katalog' }
+  | { sayfa: 'video-katalog' }
   | { sayfa: 'acik-egitimler' }
   | { sayfa: 'yonetici' }
   | { sayfa: 'admin' }
@@ -28,6 +30,7 @@ interface BeforeInstallPromptEvent extends Event {
 
 function rotaOku(hash: string): Rota {
   const temiz = (hash || '').replace(/^#\/?/, '').split('?')[0];
+  if (temiz === 'video-katalog') return { sayfa: 'video-katalog' };
   if (temiz === 'acik-egitimler') return { sayfa: 'acik-egitimler' };
   if (temiz === 'yonetici') return { sayfa: 'yonetici' };
   if (temiz === 'admin' || temiz === 'akademi' || temiz === 'excel') {
@@ -209,6 +212,13 @@ export default function App() {
               </button>
               <button
                 type="button"
+                className={`arsha-nav-btn ${rota.sayfa === 'video-katalog' ? 'active' : ''}`}
+                onClick={() => git('#/video-katalog')}
+              >
+                Video Katalog
+              </button>
+              <button
+                type="button"
                 className={`arsha-nav-btn ${rota.sayfa === 'acik-egitimler' ? 'active' : ''}`}
                 onClick={() => git('#/acik-egitimler')}
               >
@@ -264,6 +274,13 @@ export default function App() {
         {katalog && rota.sayfa === 'katalog' && (
           <KatalogEkrani
             katalog={katalog}
+            onTalepOlustur={tekTalepOlustur}
+            onOnayEkraninaGit={(id) => git(`#/onay/${id}`)}
+          />
+        )}
+
+        {rota.sayfa === 'video-katalog' && (
+          <VideoKatalogEkrani
             onTalepOlustur={tekTalepOlustur}
             onOnayEkraninaGit={(id) => git(`#/onay/${id}`)}
           />
