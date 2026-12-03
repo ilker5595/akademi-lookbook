@@ -12,7 +12,13 @@ interface VideoSenaryo {
   kategori: string;
   hedef: string;
   sure: string;
+  sureDetay?: string;
   yetkinlik: string;
+  icerikMaddeleri?: string[];
+  gereklilikler?: string;
+  kazanimlar?: string;
+  egitimSonrasiBeslenme?: string;
+  onerilenKaynaklar?: string;
   kelimeSayisi: number;
   tahminiSureSn: number;
   metin: string;
@@ -641,6 +647,44 @@ export function VideoKatalogEkrani({
               <div style={{ fontSize: 11, color: '#94a3b8' }}>
                 İlerleme: %{Math.round(ilerlemeYuzde)} • Sahne {aktifGorselIndex + 1}/{gorselSirasi.length}
               </div>
+
+              {/* 4'lü Kapsamlı Bilgi Kartları: Süre, Gereklilik, Kazanım, Eğitim Sonrası Beslenme */}
+              {aktif && (
+                <div
+                  style={{
+                    display: 'grid',
+                    gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))',
+                    gap: 10,
+                    marginTop: 4,
+                  }}
+                >
+                  <div style={{ background: 'rgba(255,255,255,0.06)', border: '1px solid rgba(255,255,255,0.12)', borderRadius: 10, padding: '10px 12px' }}>
+                    <div style={{ fontSize: 11, fontWeight: 700, color: '#47b2e4', marginBottom: 4 }}>⏱️ SÜRE & KATILIM GEREKLİLİKLERİ</div>
+                    <div style={{ fontSize: 12, color: '#e2e8f0', lineHeight: 1.45 }}>
+                      <strong>{aktif.sureDetay || aktif.sure}</strong><br />
+                      {aktif.gereklilikler}
+                    </div>
+                  </div>
+                  <div style={{ background: 'rgba(255,255,255,0.06)', border: '1px solid rgba(255,255,255,0.12)', borderRadius: 10, padding: '10px 12px' }}>
+                    <div style={{ fontSize: 11, fontWeight: 700, color: '#34d399', marginBottom: 4 }}>🎯 NE KAZANDIRACAK?</div>
+                    <div style={{ fontSize: 12, color: '#e2e8f0', lineHeight: 1.45 }}>
+                      {aktif.kazanimlar}
+                    </div>
+                  </div>
+                  <div style={{ background: 'rgba(255,255,255,0.06)', border: '1px solid rgba(255,255,255,0.12)', borderRadius: 10, padding: '10px 12px' }}>
+                    <div style={{ fontSize: 11, fontWeight: 700, color: '#fbbf24', marginBottom: 4 }}>🚀 EĞİTİM SONRASI NASIL BESLENİRSİN?</div>
+                    <div style={{ fontSize: 12, color: '#e2e8f0', lineHeight: 1.45 }}>
+                      {aktif.egitimSonrasiBeslenme}
+                    </div>
+                  </div>
+                  <div style={{ background: 'rgba(255,255,255,0.06)', border: '1px solid rgba(255,255,255,0.12)', borderRadius: 10, padding: '10px 12px' }}>
+                    <div style={{ fontSize: 11, fontWeight: 700, color: '#a78bfa', marginBottom: 4 }}>📚 NERELERE BAKMALISIN? (DEVAM KAYNAKLARI)</div>
+                    <div style={{ fontSize: 12, color: '#e2e8f0', lineHeight: 1.45 }}>
+                      {aktif.onerilenKaynaklar}
+                    </div>
+                  </div>
+                </div>
+              )}
             </div>
 
             {/* Video İçi Hızlı Talep Formu */}
