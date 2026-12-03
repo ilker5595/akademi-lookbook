@@ -175,7 +175,7 @@ export function VideoKatalogEkrani({
 
     if (!aktif) return;
     let iptal = false;
-    const audio = new Audio(`./sesler/${aktif.kod}.wav`);
+    const audio = new Audio(`./sesler/${aktif.kod}.m4a`);
     audio.preload = 'metadata';
 
     audio.addEventListener('loadedmetadata', () => {
