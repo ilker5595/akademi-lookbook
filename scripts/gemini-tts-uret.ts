@@ -1,5 +1,6 @@
 import * as fs from "node:fs";
 import * as path from "node:path";
+import { execFileSync } from "node:child_process";
 
 /**
  * Google AI Studio (Gemini 2.5 Flash Preview TTS) ile doğal Türkçe kadın sesi
@@ -127,23 +128,63 @@ async function main() {
     process.exit(1);
   }
 
-  const hedefKodlar = process.argv.slice(2);
+  const arglar = process.argv.slice(2);
+  const tumEksikler = arglar.includes("--all-missing");
+  const hedefKodlar = arglar.filter((a) => !a.startsWith("--"));
   const sesAdi = process.env.GEMINI_VOICE || "Aoede";
   const tumSenaryolar = JSON.parse(fs.readFileSync(SENARYO_JSON, "utf-8")) as VideoSenaryo[];
-  const secilenler =
-    hedefKodlar.length > 0
-      ? tumSenaryolar.filter((s) => hedefKodlar.includes(s.kod))
-      : tumSenaryolar.slice(0, 5);
 
   fs.mkdirSync(SES_KLASORU, { recursive: true });
-  console.log(`${secilenler.length} eğitim için Gemini TTS (${sesAdi}) seslendirmesi üretiliyor...`);
 
-  for (const s of secilenler) {
-    const wavBuf = await ttsUret(apiKey, s.metin, sesAdi);
-    const hedefYol = path.join(SES_KLASORU, `${s.kod}.wav`);
-    fs.writeFileSync(hedefYol, wavBuf);
-    console.log(`  ✓ ${s.kod} — ${s.ad} (${Math.round(wavBuf.length / 1024)} KB)`);
+  let secilenler: VideoSenaryo[];
+  if (tumEksikler) {
+    secilenler = tumSenaryolar.filter(
+      (s) => !fs.existsSync(path.join(SES_KLASORU, `${s.kod}.m4a`))
+    );
+  } else if (hedefKodlar.length > 0) {
+    secilenler = tumSenaryolar.filter((s) => hedefKodlar.includes(s.kod));
+  } else {
+    secilenler = tumSenaryolar.slice(0, 5);
   }
+
+  console.log(`${secilenler.length} eğitim için Gemini TTS (${sesAdi}) seslendirmesi üretiliyor...`);
+  let basarili = 0;
+  let hatali = 0;
+
+  for (let i = 0; i < secilenler.length; i++) {
+    const s = secilenler[i];
+    let deneme = 0;
+    let oldu = false;
+    while (deneme < 3 && !oldu) {
+      deneme++;
+      try {
+        const wavBuf = await ttsUret(apiKey, s.metin, sesAdi);
+        const wavYol = path.join(SES_KLASORU, `${s.kod}.wav`);
+        const m4aYol = path.join(SES_KLASORU, `${s.kod}.m4a`);
+        fs.writeFileSync(wavYol, wavBuf);
+        execFileSync("afconvert", ["-f", "m4af", "-d", "aac", "-b", "64000", wavYol, m4aYol]);
+        fs.unlinkSync(wavYol);
+        const kb = Math.round(fs.statSync(m4aYol).size / 1024);
+        basarili++;
+        oldu = true;
+        console.log(`  ✓ [${i + 1}/${secilenler.length}] ${s.kod} — ${s.ad} (${kb} KB .m4a)`);
+      } catch (err) {
+        const msg = err instanceof Error ? err.message : String(err);
+        if (deneme < 3) {
+          console.warn(`  ↻ ${s.kod} tekrar deneniyor (${deneme}/3): ${msg.slice(0, 120)}`);
+          await new Promise((r) => setTimeout(r, 4000 * deneme));
+        } else {
+          hatali++;
+          console.error(`  ✗ ${s.kod} başarısız: ${msg.slice(0, 160)}`);
+        }
+      }
+    }
+    // Hız sınırına (rate limit) takılmamak için nazik aralık
+    if (i < secilenler.length - 1) {
+      await new Promise((r) => setTimeout(r, 1200));
+    }
+  }
+  console.log(`TAMAMLANDI: ${basarili} başarılı, ${hatali} hatalı.`);
 }
 
 main().catch((err) => {
