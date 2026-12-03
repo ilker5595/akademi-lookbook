@@ -1,4 +1,4 @@
-const ONBELLEK_ADI = 'akademi-lookbook-v12';
+const ONBELLEK_ADI = 'akademi-lookbook-v13';
 
 self.addEventListener('install', () => {
   self.skipWaiting();

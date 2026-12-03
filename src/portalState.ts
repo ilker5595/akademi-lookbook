@@ -156,9 +156,21 @@ export function portalKaydet(durum: PortalDurumu): void {
   }
 }
 
-export function onayLinkiUret(talepId: string): string {
+export function onayLinkiUret(talep: EgitimTalebi | string): string {
   const taban = `${window.location.origin}${window.location.pathname}`;
-  return `${taban}#/onay/${encodeURIComponent(talepId)}`;
+  if (typeof talep === 'string') {
+    return `${taban}#/onay/${encodeURIComponent(talep)}`;
+  }
+  const params = new URLSearchParams({
+    kod: talep.egitimKod,
+    egitim: talep.egitimAd,
+    calisan: talep.calisanAd,
+    ceposta: talep.calisanEposta,
+    dept: talep.departman,
+    yeposta: talep.yoneticiEposta,
+    not: talep.not,
+  });
+  return `${taban}#/onay/${encodeURIComponent(talep.id)}?${params.toString()}`;
 }
 
 /**
@@ -171,7 +183,7 @@ export async function yoneticiOnayMailiTetikle(talep: EgitimTalebi): Promise<{
   onayLinki: string;
   paket: Record<string, unknown>;
 }> {
-  const onayLinki = onayLinkiUret(talep.id);
+  const onayLinki = onayLinkiUret(talep);
   const paket = {
     olay: 'yonetici_onay_maili',
     alici_eposta: talep.yoneticiEposta,

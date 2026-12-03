@@ -31,7 +31,6 @@ interface Props {
       'id' | 'tarih' | 'sinifId' | 'yoneticiAciklamasi' | 'kararTarihi'
     >
   ) => EgitimTalebi;
-  onOnayEkraninaGit: (talepId: string) => void;
 }
 
 const TUM_GORSELLER = [
@@ -77,10 +76,7 @@ function cumlelereBol(metin: string): string[] {
     .filter(Boolean);
 }
 
-export function VideoKatalogEkrani({
-  onTalepOlustur,
-  onOnayEkraninaGit,
-}: Props) {
+export function VideoKatalogEkrani({ onTalepOlustur }: Props) {
   const [senaryolar, setSenaryolar] = useState<VideoSenaryo[]>([]);
   const [seciliKod, setSeciliKod] = useState<string>('');
   const [kategori, setKategori] = useState<string>('Tümü');
@@ -698,21 +694,13 @@ export function VideoKatalogEkrani({
                 }}
               >
                 {gonderimSonucu ? (
-                  <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
                     <strong style={{ color: '#047857' }}>
-                      ✓ Talep kaydı oluşturuldu ({gonderimSonucu.talep.id})
+                      ✓ Eğitim talebiniz alındı ve yöneticinize e-posta ile iletildi ({gonderimSonucu.talep.id})
                     </strong>
-                    <div style={{ fontSize: 13 }}>
-                      Yönetici onay ekranını hemen görüntülemek için tıklayın:
-                    </div>
-                    <div>
-                      <button
-                        type="button"
-                        className="btn btn-sm"
-                        onClick={() => onOnayEkraninaGit(gonderimSonucu.talep.id)}
-                      >
-                        Yönetici Onay Ekranını Aç →
-                      </button>
+                    <div style={{ fontSize: 13, color: '#475569' }}>
+                      Yöneticiniz ({gonderimSonucu.talep.yoneticiEposta}) kendisine gelen e-postadaki
+                      onay bağlantısı üzerinden kararını verdiğinde süreç Akademi kayıtlarına yansıyacaktır.
                     </div>
                   </div>
                 ) : (

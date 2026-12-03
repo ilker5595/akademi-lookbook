@@ -1,5 +1,5 @@
 import { useMemo, useState, type FormEvent } from 'react';
-import { KURUMSAL_TALEP_FORM_URL, MARKA } from '../config.ts';
+import { MARKA } from '../config.ts';
 import type { ExcelEgitim, ExcelKatalogCiktisi } from '../data/excelOku.ts';
 import { asciiKatla } from '../engine/arama.ts';
 import { enoctaEgitimLinki } from '../integrations/enocta.ts';
@@ -471,59 +471,32 @@ export function KatalogEkrani({
                   </p>
                 </div>
 
-                {/* Yöneticiye giden e-postanın birebir önizlemesi */}
-                <div className="alert-info mt-2">
-                  <strong>
-                    Yöneticiye Giden E-posta Önizlemesi{' '}
-                    {gonderimSonucu.mod === 'demo' ? '(Demo Modu)' : ''}
-                  </strong>
-                  <div className="small mt-1">
-                    <div>
-                      <strong>Kime:</strong> {gonderimSonucu.talep.yoneticiEposta}
+                {gonderimSonucu.mod === 'demo' && (
+                  <div className="alert-info mt-2">
+                    <strong>Yöneticiye Giden E-posta Önizlemesi (Demo Modu)</strong>
+                    <div className="small mt-1">
+                      <div>
+                        <strong>Kime:</strong> {gonderimSonucu.talep.yoneticiEposta}
+                      </div>
+                      <button
+                        type="button"
+                        className="btn btn-navy btn-sm mt-1"
+                        onClick={() => {
+                          const id = gonderimSonucu.talep.id;
+                          setTalepEgitim(null);
+                          onOnayEkraninaGit(id);
+                        }}
+                      >
+                        Demo Onay Ekranını Önizle →
+                      </button>
                     </div>
-                    <div>
-                      <strong>Konu:</strong> Eğitim Onay Talebi:{' '}
-                      {gonderimSonucu.talep.egitimAd} —{' '}
-                      {gonderimSonucu.talep.calisanAd}
-                    </div>
-                    <p style={{ margin: '8px 0' }}>
-                      {gonderimSonucu.talep.calisanAd} (
-                      {gonderimSonucu.talep.departman}), &ldquo;
-                      {gonderimSonucu.talep.egitimAd}&rdquo; eğitimini talep
-                      etmektedir. Talebi onaylamak veya reddetmek için aşağıdaki
-                      butona tıklayın:
-                    </p>
-                    <button
-                      type="button"
-                      className="btn btn-navy btn-sm"
-                      onClick={() => {
-                        const id = gonderimSonucu.talep.id;
-                        setTalepEgitim(null);
-                        onOnayEkraninaGit(id);
-                      }}
-                    >
-                      Talebi İncele ve Onayla / Reddet →
-                    </button>
                   </div>
-                </div>
+                )}
 
                 <div
                   className="mt-2"
-                  style={{ display: 'flex', justifyContent: 'space-between', gap: 10, flexWrap: 'wrap' }}
+                  style={{ display: 'flex', justifyContent: 'flex-end' }}
                 >
-                  <a
-                    href={KURUMSAL_TALEP_FORM_URL}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="btn"
-                    onClick={() => {
-                      navigator.clipboard?.writeText(
-                        `${gonderimSonucu.talep.egitimKod} — ${gonderimSonucu.talep.egitimAd}`
-                      );
-                    }}
-                  >
-                    📧 Gerçek Outlook Maili İçin Kurumsal Formu Aç ↗
-                  </a>
                   <button
                     type="button"
                     className="btn btn-outline"

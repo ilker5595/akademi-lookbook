@@ -280,10 +280,7 @@ export default function App() {
         )}
 
         {rota.sayfa === 'video-katalog' && (
-          <VideoKatalogEkrani
-            onTalepOlustur={tekTalepOlustur}
-            onOnayEkraninaGit={(id) => git(`#/onay/${id}`)}
-          />
+          <VideoKatalogEkrani onTalepOlustur={tekTalepOlustur} />
         )}
 
         {rota.sayfa === 'acik-egitimler' && <AcikEgitimlerEkrani />}
@@ -295,13 +292,45 @@ export default function App() {
           />
         )}
 
-        {rota.sayfa === 'onay' && (
-          <YoneticiOnayEkrani
-            talep={portal.talepler.find((t) => t.id === rota.talepId)}
-            onKararKaydet={yoneticiKarariKaydet}
-            onKatalogaDon={() => git('#/')}
-          />
-        )}
+        {rota.sayfa === 'onay' && (() => {
+          const mevcut = portal.talepler.find((t) => t.id === rota.talepId);
+          let gosterilecek = mevcut;
+          if (!gosterilecek) {
+            const qIndex = window.location.hash.indexOf('?');
+            if (qIndex !== -1) {
+              const sp = new URLSearchParams(window.location.hash.slice(qIndex + 1));
+              const egitimAd = sp.get('egitim');
+              const calisanAd = sp.get('calisan');
+              if (egitimAd && calisanAd) {
+                gosterilecek = {
+                  id: rota.talepId,
+                  egitimKod: sp.get('kod') || '',
+                  egitimAd,
+                  calisanAd,
+                  calisanEposta: sp.get('ceposta') || '',
+                  sicilNo: '',
+                  departman: sp.get('dept') || 'Belirtilmedi',
+                  talepEden: 'Çalışan',
+                  yoneticiAd: '',
+                  yoneticiEposta: sp.get('yeposta') || '',
+                  not: sp.get('not') || '',
+                  yoneticiAciklamasi: '',
+                  kararTarihi: null,
+                  durum: 'Yönetici Onayı Bekliyor',
+                  sinifId: null,
+                  tarih: new Date().toISOString(),
+                };
+              }
+            }
+          }
+          return (
+            <YoneticiOnayEkrani
+              talep={gosterilecek}
+              onKararKaydet={yoneticiKarariKaydet}
+              onKatalogaDon={() => git('#/')}
+            />
+          );
+        })()}
 
         {katalog && rota.sayfa === 'admin' && (
           <AdminPaneli
