@@ -11,6 +11,23 @@ const CIKTI_XLSX = path.join(RAPOR_KLASORU, "Aydinli_Akademi_82_Egitim_1Dk_Video
 const CIKTI_MD = path.join(RAPOR_KLASORU, "Aydinli_Akademi_82_Egitim_1Dk_Elif_Seslendirme_Metinleri.md");
 const WEB_JSON = path.join(PROJE_KOK, "public", "data", "video-senaryolari.json");
 
+function kisaltmalariAc(metin: string): string {
+  return metin
+    .replace(/\bSD\s*[-–/]\s*USD\b/g, "Satış Danışmanı ve Uzman Satış Danışmanı")
+    .replace(/\bRSD\s*[-–/]\s*II\.?\s*Müdür\b/gi, "Rehber Satış Danışmanı ve İkinci Müdür")
+    .replace(/\bSD\s*[-–/]\s*KS\s*[-–/]\s*DS\b/g, "Satış Danışmanı, Kasa Sorumlusu ve Depo Sorumlusu")
+    .replace(/\bII\.?\s*Müdür\b/gi, "İkinci Müdür")
+    .replace(/\bUSD\b/g, "Uzman Satış Danışmanı")
+    .replace(/\bRSD\b/g, "Rehber Satış Danışmanı")
+    .replace(/\bUDS\b/g, "Uzman Depo Sorumlusu")
+    .replace(/\bUKS\b/g, "Uzman Kasa Sorumlusu")
+    .replace(/\bMM\b/g, "Mağaza Müdürü")
+    .replace(/\bKS\b/g, "Kasa Sorumlusu")
+    .replace(/\bDS\b/g, "Depo Sorumlusu")
+    .replace(/\bSD\b/g, "Satış Danışmanı")
+    .replace(/\bYZ\b/g, "yapay zekâ");
+}
+
 function temizMaddeler(ham: string): string[] {
   return ham
     .split(/\r?\n|\*|\|/)
@@ -94,14 +111,14 @@ function tamSenaryoUret(p: {
   const mList = p.maddeler.length > 0 ? p.maddeler : [adTemiz];
   const konuMetni = mList.slice(0, 3).join(", ");
 
-  return [
+  return kisaltmalariAc([
     `Merhaba! ${adTemiz} eğitiminin bir dakikalık özetine hoş geldin.`,
     `Toplam ${p.sureDetay} süren bu eğitimde ${konuMetni} başlıklarını gerçek Aydınlı Grup senaryolarıyla uygulamalı olarak işliyoruz.`,
     `Katılım gereklilikleri çok net: ${p.gereklilikler}`,
     `Peki bu eğitim sana ne kazandıracak? ${p.kazanim}`,
     `Eğitim bittiğinde gelişimin durmuyor: ${p.beslenme} Ayrıca kendini daha fazla beslemek için ${p.kaynaklar} kaynaklarından devam edebilirsin.`,
     `Bu program tam ihtiyacın olan içerikse, hemen videonun altındaki "Bu Eğitimi Talep Et" butonuna tıkla; talebin anında yöneticinin onayına gitsin!`,
-  ].join(" ");
+  ].join(" "));
 }
 
 async function main() {

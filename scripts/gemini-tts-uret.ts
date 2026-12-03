@@ -42,14 +42,41 @@ function pcmToWav(pcm: Buffer, sampleRate = 24000, channels = 1, bitsPerSample =
   return Buffer.concat([header, pcm]);
 }
 
+function telaffuzHazirla(metin: string): string {
+  return metin
+    .replace(/U\.S\.\s*Polo\s*Assn\.?/gi, "Yu Es Polo Eysesen")
+    .replace(/\bSD\s*[-–/]\s*USD\b/g, "Satış Danışmanı ve Uzman Satış Danışmanı")
+    .replace(/\bRSD\s*[-–/]\s*II\.?\s*Müdür\b/gi, "Rehber Satış Danışmanı ve İkinci Müdür")
+    .replace(/\bII\.?\s*Müdür\b/gi, "İkinci Müdür")
+    .replace(/\bUSD\b/g, "Uzman Satış Danışmanı")
+    .replace(/\bRSD\b/g, "Rehber Satış Danışmanı")
+    .replace(/\bUDS\b/g, "Uzman Depo Sorumlusu")
+    .replace(/\bUKS\b/g, "Uzman Kasa Sorumlusu")
+    .replace(/\bMM\b/g, "Mağaza Müdürü")
+    .replace(/\bKS\b/g, "Kasa Sorumlusu")
+    .replace(/\bDS\b/g, "Depo Sorumlusu")
+    .replace(/\bSD\b/g, "Satış Danışmanı")
+    .replace(/\bYZ\b/g, "yapay zekâ")
+    .replace(/\bUPT\b/g, "fiş başı ürün adedi")
+    .replace(/\bNPS\b/g, "müşteri tavsiye skoru")
+    .replace(/\bP&L\b/g, "kâr zarar")
+    .replace(/\bBoF\b/g, "Business of Fashion")
+    .replace(/\bHBR\b/g, "Harvard Business Review")
+    .replace(/\b21ENC114\b|\b24ENC4479\b|\b26ENC5515\b|\b26ENC5396\b|\b26ENC5436\b|\b24ENC4398\b|\b26ENC5534\b|\b25ENC4942\b|\b25ENC4976\b|\b18ENC104\b|\b25ENC4790\b|\b25ENC4914\b|\b26ENC5021\b|\b25ENC4667\b|\b21ENC115\b|\b26ENC5550\b/g, "")
+    .replace(/:\s*,/g, ":")
+    .replace(/\s{2,}/g, " ")
+    .trim();
+}
+
 async function ttsUret(apiKey: string, metin: string, sesAdi = "Aoede"): Promise<Buffer> {
+  const okunacakMetin = telaffuzHazirla(metin);
   const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-tts:generateContent?key=${encodeURIComponent(apiKey)}`;
   const body = {
     contents: [
       {
         parts: [
           {
-            text: `Aşağıdaki kurumsal eğitim tanıtım metnini doğal, sıcak, enerjik ve akıcı bir Türkçe kadın sunucu tonuyla seslendir:\n\n${metin}`,
+            text: `Aşağıdaki kurumsal eğitim tanıtım metnini doğal, sıcak, enerjik ve akıcı bir Türkçe kadın sunucu tonuyla seslendir:\n\n${okunacakMetin}`,
           },
         ],
       },
